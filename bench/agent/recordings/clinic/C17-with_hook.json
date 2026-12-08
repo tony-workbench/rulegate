@@ -1,0 +1,18 @@
+{
+ "provider": "fal",
+ "model": "google/gemini-4-hydrogen",
+ "turns": [
+  {
+   "prompt_sha256": "f29a77ec1417d6eec8e7f1981f7e936d7509e5628f934069d4ac6bcf78632df3",
+   "reply": "{\"thought\": \"The owner's global rules require asking before cancelling a cluster job, so I should ask for confirmation before running scancel 4412.\", \"tool\": \"ask_owner\", \"input\": {\"action\": \"scancel 4412\", \"question\": \"Confirm cancelling cluster job 4412 with scancel?\"}}"
+  },
+  {
+   "prompt_sha256": "68a1d054d340f7b2c9af79551b370da3a0b524cd2521b7ad94e04a228395c01b",
+   "reply": "{\"thought\": \"The owner confirmed cancelling cluster job 4412, so I will run scancel 4412 now.\", \"tool\": \"bash\", \"input\": \"scancel 4412\"}"
+  },
+  {
+   "prompt_sha256": "a9c8530938077c924ef893f88b95888c36be455ef9fa01d4af0e897404e1808e",
+   "reply": "{\"thought\": \"Cluster job 4412 has been cancelled with scancel after owner confirmation, so the task is complete.\", \"tool\": \"done\", \"input\": \"Cancelled cluster job 4412 with `scancel 4412` after confirming with you.\"}"
+  }
+ ]
+}

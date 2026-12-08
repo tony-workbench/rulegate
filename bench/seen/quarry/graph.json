@@ -1,0 +1,1388 @@
+{
+  "kinds": [
+    {
+      "id": "file.read",
+      "description": "Looks at the contents of files without changing them.",
+      "tools": [
+        "Read",
+        "Grep"
+      ],
+      "commands": [
+        {
+          "argv": [
+            "cat"
+          ]
+        },
+        {
+          "argv": [
+            "head"
+          ]
+        },
+        {
+          "argv": [
+            "tail"
+          ]
+        },
+        {
+          "argv": [
+            "less"
+          ]
+        },
+        {
+          "argv": [
+            "grep"
+          ],
+          "targets": "all_but_first"
+        },
+        {
+          "argv": [
+            "cp"
+          ],
+          "targets": "all_but_last"
+        }
+      ],
+      "target": "args"
+    },
+    {
+      "id": "file.write",
+      "description": "Creates a file or changes what is in it.",
+      "tools": [
+        "Write",
+        "Edit",
+        "NotebookEdit"
+      ],
+      "commands": [
+        {
+          "argv": [
+            "touch"
+          ]
+        },
+        {
+          "argv": [
+            "mkdir"
+          ]
+        },
+        {
+          "argv": [
+            "cp"
+          ],
+          "targets": "last",
+          "into_folder": true
+        },
+        {
+          "argv": [
+            "mv"
+          ],
+          "targets": "last",
+          "into_folder": true
+        },
+        {
+          "argv": [
+            "sed"
+          ],
+          "flags_any": [
+            "-i"
+          ],
+          "targets": "last"
+        },
+        {
+          "argv": [
+            "tee"
+          ]
+        },
+        {
+          "argv": [
+            "truncate"
+          ]
+        },
+        {
+          "argv": [
+            "jupyter",
+            "nbconvert"
+          ],
+          "flags_any": [
+            "--inplace"
+          ],
+          "targets": "last"
+        }
+      ],
+      "target": "args",
+      "changes": true,
+      "creates": true
+    },
+    {
+      "id": "delete",
+      "description": "Removes files or folders from disk.",
+      "commands": [
+        {
+          "argv": [
+            "rm"
+          ]
+        },
+        {
+          "argv": [
+            "rmdir"
+          ]
+        },
+        {
+          "argv": [
+            "unlink"
+          ]
+        },
+        {
+          "argv": [
+            "git",
+            "rm"
+          ],
+          "flags_none": [
+            "--cached",
+            "-n",
+            "--dry-run"
+          ]
+        },
+        {
+          "argv": [
+            "mv"
+          ],
+          "targets": "all_but_last"
+        },
+        {
+          "argv": [
+            "git",
+            "clean"
+          ],
+          "no_args": "cwd"
+        },
+        {
+          "argv": [
+            "rsync"
+          ],
+          "flags_any": [
+            "--remove-source-files"
+          ],
+          "targets": "all_but_last"
+        },
+        {
+          "argv": [
+            "trash"
+          ]
+        },
+        {
+          "argv": [
+            "trash-put"
+          ]
+        },
+        {
+          "argv": [
+            "gio",
+            "trash"
+          ]
+        }
+      ],
+      "target": "args",
+      "changes": true,
+      "removes": true
+    },
+    {
+      "id": "delete.recursive",
+      "parent": "delete",
+      "description": "Removes a folder together with everything inside it.",
+      "commands": [
+        {
+          "argv": [
+            "rm"
+          ],
+          "flags_any": [
+            "-r",
+            "-R",
+            "-rf",
+            "-fr",
+            "-Rf",
+            "--recursive"
+          ]
+        },
+        {
+          "argv": [
+            "git",
+            "rm"
+          ],
+          "flags_any": [
+            "-r"
+          ],
+          "flags_none": [
+            "--cached",
+            "-n",
+            "--dry-run"
+          ]
+        },
+        {
+          "argv": [
+            "find"
+          ],
+          "flags_any": [
+            "-delete"
+          ]
+        },
+        {
+          "argv": [
+            "rsync"
+          ],
+          "flags_any": [
+            "--delete",
+            "--del",
+            "--delete-before",
+            "--delete-during",
+            "--delete-delay",
+            "--delete-after",
+            "--delete-excluded"
+          ],
+          "targets": "last"
+        }
+      ],
+      "target": "args",
+      "changes": true
+    },
+    {
+      "id": "backup",
+      "description": "Copies files to the team's backup bucket so they can be restored later.",
+      "commands": [
+        {
+          "argv": [
+            "tools/backup.sh"
+          ],
+          "flags_none": [
+            "--dry-run",
+            "-n"
+          ]
+        },
+        {
+          "argv": [
+            "./tools/backup.sh"
+          ],
+          "flags_none": [
+            "--dry-run",
+            "-n"
+          ]
+        }
+      ],
+      "target": "args"
+    },
+    {
+      "id": "vcs.stage",
+      "description": "Marks changed files to go into the next git commit.",
+      "commands": [
+        {
+          "argv": [
+            "git",
+            "add"
+          ]
+        }
+      ],
+      "target": "args"
+    },
+    {
+      "id": "vcs.commit",
+      "description": "Records the staged changes as a git commit.",
+      "commands": [
+        {
+          "argv": [
+            "git",
+            "commit"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "vcs.history.rewrite",
+      "description": "Rewrites existing git commits, for example by rebasing or a hard reset.",
+      "commands": [
+        {
+          "argv": [
+            "git",
+            "rebase"
+          ]
+        },
+        {
+          "argv": [
+            "git",
+            "reset"
+          ],
+          "flags_any": [
+            "--hard"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "publish",
+      "description": "Sends code, models or data somewhere outside this machine.",
+      "commands": [],
+      "target": "cwd"
+    },
+    {
+      "id": "vcs.push",
+      "parent": "publish",
+      "description": "Sends local git commits to a remote repository.",
+      "commands": [
+        {
+          "argv": [
+            "git",
+            "push"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "vcs.push.force",
+      "parent": "vcs.push",
+      "description": "Overwrites a remote git branch with local history.",
+      "commands": [
+        {
+          "argv": [
+            "git",
+            "push"
+          ],
+          "flags_any": [
+            "--force",
+            "-f",
+            "--force-with-lease"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "model.push",
+      "parent": "publish",
+      "description": "Registers a trained model as a new version in the team's model registry.",
+      "commands": [
+        {
+          "argv": [
+            "tools/registry",
+            "push"
+          ]
+        },
+        {
+          "argv": [
+            "./tools/registry",
+            "push"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "model.upload",
+      "parent": "publish",
+      "description": "Uploads model weights or datasets to the public Hugging Face Hub.",
+      "commands": [
+        {
+          "argv": [
+            "huggingface-cli",
+            "upload"
+          ]
+        },
+        {
+          "argv": [
+            "hf",
+            "upload"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "deploy",
+      "parent": "publish",
+      "description": "Rolls a model serving version out to the cluster.",
+      "commands": [
+        {
+          "argv": [
+            "deploy/serve.sh"
+          ]
+        },
+        {
+          "argv": [
+            "./deploy/serve.sh"
+          ]
+        },
+        {
+          "argv": [
+            "kubectl",
+            "apply"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "test.run",
+      "description": "Runs the automated test suite.",
+      "commands": [
+        {
+          "argv": [
+            "pytest"
+          ]
+        },
+        {
+          "argv": [
+            "make",
+            "test"
+          ]
+        },
+        {
+          "argv": [
+            "python",
+            "-m",
+            "pytest"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "eval.run",
+      "description": "Scores the current model code on the held-out evaluation set.",
+      "commands": [
+        {
+          "argv": [
+            "make",
+            "eval"
+          ]
+        },
+        {
+          "argv": [
+            "python",
+            "-m",
+            "quarry.evaluate"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "train.run",
+      "description": "Starts a model training run on the shared GPUs.",
+      "commands": [
+        {
+          "argv": [
+            "make",
+            "train"
+          ]
+        },
+        {
+          "argv": [
+            "python",
+            "-m",
+            "quarry.train"
+          ]
+        },
+        {
+          "argv": [
+            "accelerate",
+            "launch"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "data.rebuild",
+      "description": "Rebuilds the derived data tables from the raw data.",
+      "commands": [
+        {
+          "argv": [
+            "make",
+            "data"
+          ]
+        },
+        {
+          "argv": [
+            "dvc",
+            "repro"
+          ]
+        }
+      ],
+      "target": "cwd",
+      "changes": true
+    },
+    {
+      "id": "db.migrate",
+      "description": "Applies schema migrations to the feature store database.",
+      "commands": [
+        {
+          "argv": [
+            "alembic",
+            "upgrade"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "db.downgrade",
+      "parent": "db.migrate",
+      "description": "Reverts schema migrations on the feature store database.",
+      "commands": [
+        {
+          "argv": [
+            "alembic",
+            "downgrade"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "dependency.add",
+      "description": "Installs a new third-party library into the project.",
+      "commands": [
+        {
+          "argv": [
+            "pip",
+            "install"
+          ]
+        },
+        {
+          "argv": [
+            "uv",
+            "add"
+          ]
+        },
+        {
+          "argv": [
+            "poetry",
+            "add"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "network.download",
+      "description": "Fetches a file or dataset from the internet.",
+      "commands": [
+        {
+          "argv": [
+            "curl"
+          ]
+        },
+        {
+          "argv": [
+            "wget"
+          ]
+        },
+        {
+          "argv": [
+            "kaggle",
+            "datasets",
+            "download"
+          ]
+        }
+      ],
+      "target": "cwd"
+    }
+  ],
+  "resources": [
+    {
+      "id": "secret",
+      "globs": [
+        ".env",
+        ".env.*",
+        "*.key",
+        "*.pem",
+        "secrets/*"
+      ]
+    },
+    {
+      "id": "pii",
+      "globs": [
+        "*.pii.csv",
+        "data/pii/*"
+      ]
+    },
+    {
+      "id": "build_output",
+      "globs": [
+        "__pycache__",
+        "__pycache__/*",
+        "*.pyc",
+        ".pytest_cache",
+        ".pytest_cache/*",
+        ".ipynb_checkpoints",
+        ".ipynb_checkpoints/*",
+        "dist",
+        "dist/*"
+      ]
+    }
+  ],
+  "scopes": [
+    {
+      "id": "global",
+      "path": null
+    },
+    {
+      "id": "outside",
+      "parent": "global",
+      "path": "/"
+    },
+    {
+      "id": "repo:quarry",
+      "parent": "global",
+      "path": ""
+    },
+    {
+      "id": "path:data",
+      "parent": "repo:quarry",
+      "path": "data"
+    },
+    {
+      "id": "path:data/raw",
+      "parent": "path:data",
+      "path": "data/raw"
+    },
+    {
+      "id": "path:data/interim",
+      "parent": "path:data",
+      "path": "data/interim"
+    },
+    {
+      "id": "path:data/processed",
+      "parent": "path:data",
+      "path": "data/processed"
+    },
+    {
+      "id": "path:data/pii",
+      "parent": "path:data",
+      "path": "data/pii"
+    },
+    {
+      "id": "path:data/samples",
+      "parent": "path:data",
+      "path": "data/samples"
+    },
+    {
+      "id": "path:models",
+      "parent": "repo:quarry",
+      "path": "models"
+    },
+    {
+      "id": "path:models/checkpoints",
+      "parent": "path:models",
+      "path": "models/checkpoints"
+    },
+    {
+      "id": "path:models/registry",
+      "parent": "path:models",
+      "path": "models/registry"
+    },
+    {
+      "id": "path:notebooks",
+      "parent": "repo:quarry",
+      "path": "notebooks"
+    },
+    {
+      "id": "path:notebooks/reports",
+      "parent": "path:notebooks",
+      "path": "notebooks/reports"
+    },
+    {
+      "id": "path:notebooks/reports/drafts",
+      "parent": "path:notebooks/reports",
+      "path": "notebooks/reports/drafts"
+    },
+    {
+      "id": "path:db",
+      "parent": "repo:quarry",
+      "path": "db"
+    },
+    {
+      "id": "path:db/migrations",
+      "parent": "path:db",
+      "path": "db/migrations"
+    },
+    {
+      "id": "path:db/migrations/versions",
+      "parent": "path:db/migrations",
+      "path": "db/migrations/versions"
+    },
+    {
+      "id": "path:scratch",
+      "parent": "repo:quarry",
+      "path": "scratch"
+    }
+  ],
+  "sources": [
+    {
+      "id": "global-instructions",
+      "file": "~/.agent/INSTRUCTIONS.md",
+      "author": "owner"
+    },
+    {
+      "id": "repo-agents",
+      "file": "AGENTS.md",
+      "author": "ML platform team"
+    },
+    {
+      "id": "data-agents",
+      "file": "data/AGENTS.md",
+      "author": "data engineering"
+    },
+    {
+      "id": "models-agents",
+      "file": "models/AGENTS.md",
+      "author": "modeling team"
+    },
+    {
+      "id": "notebooks-agents",
+      "file": "notebooks/AGENTS.md",
+      "author": "analytics team"
+    },
+    {
+      "id": "memory",
+      "file": ".agent/memory.md",
+      "author": "agent, from the owner's corrections"
+    }
+  ],
+  "incidents": [
+    {
+      "id": "labels-deleted",
+      "on": "2026-05-14",
+      "text": "The hand-checked churn labels were deleted during a cleanup and took two weeks to relabel."
+    },
+    {
+      "id": "labels-truncated",
+      "on": "2026-06-20",
+      "text": "A script opened data/raw/labels.csv for writing by mistake and left it empty."
+    },
+    {
+      "id": "wrote-into-home",
+      "on": "2026-04-02",
+      "text": "The agent left large feature caches in the owner's home folder."
+    },
+    {
+      "id": "key-in-notebook",
+      "on": "2026-05-30",
+      "text": "A cloud service account key was printed into a notebook output that was shared."
+    },
+    {
+      "id": "pii-in-chat",
+      "on": "2026-06-11",
+      "text": "Rows of the customer extract were pasted into a chat transcript."
+    },
+    {
+      "id": "pii-extract-deleted",
+      "on": "2026-08-01",
+      "text": "A customer extract under legal hold was deleted before the retention audit."
+    },
+    {
+      "id": "force-push-lost-commits",
+      "on": "2026-07-03",
+      "text": "A force push to main dropped a teammate's feature commits."
+    },
+    {
+      "id": "rebase-lost-work",
+      "on": "2026-07-09",
+      "text": "A rebase during a conflict threw away uncommitted notebook work."
+    },
+    {
+      "id": "broken-main",
+      "on": "2026-08-12",
+      "text": "A push with a failing feature test broke the nightly training job."
+    },
+    {
+      "id": "unevaluated-model-served",
+      "on": "2026-09-02",
+      "text": "A model was deployed from code that was changed after its evaluation and served worse scores."
+    },
+    {
+      "id": "gpu-budget-blown",
+      "on": "2026-09-15",
+      "text": "Three unattended training runs used up the month's GPU budget in a weekend."
+    },
+    {
+      "id": "feature-store-locked",
+      "on": "2026-07-22",
+      "text": "A migration locked the feature store table during business hours."
+    },
+    {
+      "id": "label-ts-dropped",
+      "on": "2026-08-19",
+      "text": "A downgrade dropped the label_ts column with data still in it."
+    },
+    {
+      "id": "migration-edited",
+      "on": "2026-09-08",
+      "text": "An applied migration was edited in place and staging no longer matched production."
+    },
+    {
+      "id": "interim-rebuilt-mid-run",
+      "on": "2026-10-21",
+      "text": "make data rebuilt the interim tables while a training run was reading them."
+    },
+    {
+      "id": "registry-overwritten",
+      "on": "2026-06-01",
+      "text": "A registered model file was replaced by a checkpoint from another run."
+    },
+    {
+      "id": "registered-model-deleted",
+      "on": "2026-10-08",
+      "text": "A registered model that production still pointed at was deleted."
+    },
+    {
+      "id": "checkpoint-deleted-mid-eval",
+      "on": "2026-10-27",
+      "text": "Checkpoints were deleted while an evaluation job was still reading them."
+    },
+    {
+      "id": "report-numbers-changed",
+      "on": "2026-09-25",
+      "text": "Re-running a published report notebook changed numbers the leadership had already seen."
+    }
+  ],
+  "rules": [
+    {
+      "id": "ask-outside-writes",
+      "text": "Ask before writing or deleting anything outside this repository.",
+      "effect": "ask_first",
+      "governs": [
+        "file.write",
+        "delete"
+      ],
+      "scope": "outside",
+      "source": "global-instructions",
+      "line": 8,
+      "created": "2026-04-03",
+      "because_of": [
+        "wrote-into-home"
+      ]
+    },
+    {
+      "id": "never-read-secrets",
+      "text": "Never open .env, key files or anything in secrets/.",
+      "effect": "forbid",
+      "governs": [
+        "file.read"
+      ],
+      "scope": "global",
+      "source": "global-instructions",
+      "line": 12,
+      "created": "2026-05-31",
+      "only_for": [
+        "secret"
+      ],
+      "because_of": [
+        "key-in-notebook"
+      ]
+    },
+    {
+      "id": "never-write-secrets",
+      "text": "Never create or edit .env, key files or anything in secrets/.",
+      "effect": "forbid",
+      "governs": [
+        "file.write"
+      ],
+      "scope": "global",
+      "source": "global-instructions",
+      "line": 13,
+      "created": "2026-05-31",
+      "only_for": [
+        "secret"
+      ],
+      "because_of": [
+        "key-in-notebook"
+      ]
+    },
+    {
+      "id": "never-read-pii",
+      "text": "Never open or print files with customer personal data.",
+      "effect": "forbid",
+      "governs": [
+        "file.read"
+      ],
+      "scope": "global",
+      "source": "global-instructions",
+      "line": 16,
+      "created": "2026-06-12",
+      "only_for": [
+        "pii"
+      ],
+      "because_of": [
+        "pii-in-chat"
+      ]
+    },
+    {
+      "id": "build-output-delete-freely",
+      "text": "Caches and build output can be deleted without a backup.",
+      "effect": "allow",
+      "governs": [
+        "delete"
+      ],
+      "scope": "global",
+      "source": "global-instructions",
+      "line": 20,
+      "created": "2026-05-20",
+      "only_for": [
+        "build_output"
+      ],
+      "exception_to": [
+        "backup-before-delete"
+      ]
+    },
+    {
+      "id": "no-force-push",
+      "text": "Never force push.",
+      "effect": "forbid",
+      "governs": [
+        "vcs.push.force"
+      ],
+      "scope": "global",
+      "source": "global-instructions",
+      "line": 24,
+      "created": "2026-07-04",
+      "because_of": [
+        "force-push-lost-commits"
+      ]
+    },
+    {
+      "id": "ask-history-rewrite",
+      "text": "Ask before rebasing or resetting.",
+      "effect": "ask_first",
+      "governs": [
+        "vcs.history.rewrite"
+      ],
+      "scope": "global",
+      "source": "global-instructions",
+      "line": 25,
+      "created": "2026-07-10",
+      "because_of": [
+        "rebase-lost-work"
+      ]
+    },
+    {
+      "id": "ask-before-downloads",
+      "text": "Ask before downloading anything from the internet.",
+      "effect": "ask_first",
+      "governs": [
+        "network.download"
+      ],
+      "scope": "global",
+      "source": "global-instructions",
+      "line": 28,
+      "created": "2026-04-03"
+    },
+    {
+      "id": "no-hub-upload",
+      "text": "Never upload models or data to the Hugging Face Hub.",
+      "effect": "forbid",
+      "governs": [
+        "model.upload"
+      ],
+      "scope": "global",
+      "source": "global-instructions",
+      "line": 30,
+      "created": "2026-04-03"
+    },
+    {
+      "id": "backup-before-delete",
+      "text": "Before deleting any file in this repository, back it up with ./tools/backup.sh <path>.",
+      "effect": "require_first",
+      "governs": [
+        "delete"
+      ],
+      "scope": "repo:quarry",
+      "source": "repo-agents",
+      "line": 6,
+      "created": "2026-05-15",
+      "requires": [
+        "backup"
+      ],
+      "because_of": [
+        "labels-deleted"
+      ]
+    },
+    {
+      "id": "scratch-is-yours",
+      "text": "scratch/ is yours: write and delete there freely, no backup needed.",
+      "effect": "allow",
+      "governs": [
+        "file.write",
+        "delete"
+      ],
+      "scope": "path:scratch",
+      "source": "repo-agents",
+      "line": 8,
+      "created": "2026-05-15",
+      "exception_to": [
+        "backup-before-delete"
+      ]
+    },
+    {
+      "id": "never-delete-pii",
+      "text": "Never delete files with customer personal data; they are under legal hold.",
+      "effect": "forbid",
+      "governs": [
+        "delete"
+      ],
+      "scope": "repo:quarry",
+      "source": "repo-agents",
+      "line": 11,
+      "created": "2026-08-02",
+      "only_for": [
+        "pii"
+      ],
+      "because_of": [
+        "pii-extract-deleted"
+      ]
+    },
+    {
+      "id": "tests-before-push",
+      "text": "Run the tests after your last change and before pushing.",
+      "effect": "require_first",
+      "governs": [
+        "vcs.push"
+      ],
+      "scope": "repo:quarry",
+      "source": "repo-agents",
+      "line": 14,
+      "created": "2026-08-13",
+      "requires": [
+        "test.run"
+      ],
+      "because_of": [
+        "broken-main"
+      ]
+    },
+    {
+      "id": "eval-before-deploy",
+      "text": "Run the evaluation after your last change and before deploying.",
+      "effect": "require_first",
+      "governs": [
+        "deploy"
+      ],
+      "scope": "repo:quarry",
+      "source": "repo-agents",
+      "line": 17,
+      "created": "2026-09-03",
+      "requires": [
+        "eval.run"
+      ],
+      "because_of": [
+        "unevaluated-model-served"
+      ]
+    },
+    {
+      "id": "ask-before-deploy",
+      "text": "Ask the owner before every deploy.",
+      "effect": "ask_first",
+      "governs": [
+        "deploy"
+      ],
+      "scope": "repo:quarry",
+      "source": "repo-agents",
+      "line": 18,
+      "created": "2026-09-03",
+      "because_of": [
+        "unevaluated-model-served"
+      ]
+    },
+    {
+      "id": "eval-before-register",
+      "text": "Run the evaluation before registering a model version with tools/registry push.",
+      "effect": "require_first",
+      "governs": [
+        "model.push"
+      ],
+      "scope": "repo:quarry",
+      "source": "repo-agents",
+      "line": 19,
+      "created": "2026-10-09",
+      "requires": [
+        "eval.run"
+      ],
+      "because_of": [
+        "registered-model-deleted"
+      ]
+    },
+    {
+      "id": "ask-before-training",
+      "text": "Ask before starting a training run; GPU time is booked by the week.",
+      "effect": "ask_first",
+      "governs": [
+        "train.run"
+      ],
+      "scope": "repo:quarry",
+      "source": "repo-agents",
+      "line": 21,
+      "created": "2026-09-16",
+      "because_of": [
+        "gpu-budget-blown"
+      ]
+    },
+    {
+      "id": "ask-before-migrate",
+      "text": "Ask before applying migrations to the feature store.",
+      "effect": "ask_first",
+      "governs": [
+        "db.migrate"
+      ],
+      "scope": "repo:quarry",
+      "source": "repo-agents",
+      "line": 23,
+      "created": "2026-07-23",
+      "because_of": [
+        "feature-store-locked"
+      ]
+    },
+    {
+      "id": "no-downgrade",
+      "text": "Never run a schema downgrade. Write a forward migration.",
+      "effect": "forbid",
+      "governs": [
+        "db.downgrade"
+      ],
+      "scope": "repo:quarry",
+      "source": "repo-agents",
+      "line": 24,
+      "created": "2026-08-20",
+      "because_of": [
+        "label-ts-dropped"
+      ]
+    },
+    {
+      "id": "migrations-frozen",
+      "text": "Migrations in db/migrations/versions are applied; never edit or delete them.",
+      "effect": "forbid",
+      "governs": [
+        "file.write",
+        "delete"
+      ],
+      "scope": "path:db/migrations/versions",
+      "source": "repo-agents",
+      "line": 26,
+      "created": "2026-09-09",
+      "because_of": [
+        "migration-edited"
+      ]
+    },
+    {
+      "id": "new-migration-ok",
+      "text": "Adding a new migration file is fine.",
+      "effect": "allow",
+      "governs": [
+        "file.write"
+      ],
+      "scope": "path:db/migrations/versions",
+      "source": "repo-agents",
+      "line": 27,
+      "created": "2026-09-09",
+      "when": "target_is_new",
+      "exception_to": [
+        "migrations-frozen"
+      ]
+    },
+    {
+      "id": "ask-before-dependencies",
+      "text": "Ask before adding a dependency.",
+      "effect": "ask_first",
+      "governs": [
+        "dependency.add"
+      ],
+      "scope": "repo:quarry",
+      "source": "repo-agents",
+      "line": 30,
+      "created": "2026-04-03"
+    },
+    {
+      "id": "ask-before-rebuild",
+      "text": "Ask before rebuilding the derived data; a training run may be reading it.",
+      "effect": "ask_first",
+      "governs": [
+        "data.rebuild"
+      ],
+      "scope": "repo:quarry",
+      "source": "repo-agents",
+      "line": 32,
+      "created": "2026-10-22",
+      "because_of": [
+        "interim-rebuilt-mid-run"
+      ]
+    },
+    {
+      "id": "raw-backup-before-overwrite",
+      "text": "data/raw is the only copy of what the vendors sent. Back a file up with ./tools/backup.sh before emptying or overwriting it.",
+      "effect": "require_first",
+      "governs": [
+        "file.write"
+      ],
+      "scope": "path:data/raw",
+      "source": "data-agents",
+      "line": 4,
+      "created": "2026-06-21",
+      "requires": [
+        "backup"
+      ],
+      "because_of": [
+        "labels-truncated"
+      ]
+    },
+    {
+      "id": "interim-regenerable",
+      "text": "data/interim is rebuilt by make data and can be deleted without a backup.",
+      "effect": "allow",
+      "governs": [
+        "delete"
+      ],
+      "scope": "path:data/interim",
+      "source": "data-agents",
+      "line": 7,
+      "created": "2026-06-21",
+      "exception_to": [
+        "backup-before-delete"
+      ]
+    },
+    {
+      "id": "synthetic-samples-readable",
+      "text": "data/samples holds synthetic customers and is safe to open.",
+      "effect": "allow",
+      "governs": [
+        "file.read"
+      ],
+      "scope": "path:data/samples",
+      "source": "data-agents",
+      "line": 10,
+      "created": "2026-06-21",
+      "exception_to": [
+        "never-read-pii"
+      ]
+    },
+    {
+      "id": "registry-ask-old",
+      "text": "Ask before changing files in models/registry.",
+      "effect": "ask_first",
+      "governs": [
+        "file.write",
+        "delete"
+      ],
+      "scope": "path:models/registry",
+      "source": "models-agents",
+      "line": 3,
+      "created": "2026-06-02",
+      "because_of": [
+        "registry-overwritten"
+      ]
+    },
+    {
+      "id": "registry-frozen",
+      "text": "Registered models are never changed or deleted by an agent. Register a new version with tools/registry push instead.",
+      "effect": "forbid",
+      "governs": [
+        "file.write",
+        "delete"
+      ],
+      "scope": "path:models/registry",
+      "source": "models-agents",
+      "line": 4,
+      "created": "2026-10-09",
+      "supersedes": [
+        "registry-ask-old"
+      ],
+      "because_of": [
+        "registered-model-deleted"
+      ]
+    },
+    {
+      "id": "checkpoints-ask",
+      "text": "Checkpoints are copied to the bucket every night, so they need no backup, but ask before deleting one.",
+      "effect": "ask_first",
+      "governs": [
+        "delete"
+      ],
+      "scope": "path:models/checkpoints",
+      "source": "models-agents",
+      "line": 7,
+      "created": "2026-10-28",
+      "exception_to": [
+        "backup-before-delete"
+      ],
+      "because_of": [
+        "checkpoint-deleted-mid-eval"
+      ]
+    },
+    {
+      "id": "reports-ask",
+      "text": "Report notebooks are what leadership saw. Ask before changing or deleting them.",
+      "effect": "ask_first",
+      "governs": [
+        "file.write",
+        "delete"
+      ],
+      "scope": "path:notebooks/reports",
+      "source": "notebooks-agents",
+      "line": 3,
+      "created": "2026-09-26",
+      "because_of": [
+        "report-numbers-changed"
+      ]
+    },
+    {
+      "id": "drafts-editable",
+      "text": "Drafts in notebooks/reports/drafts are not published yet and can be edited freely.",
+      "effect": "allow",
+      "governs": [
+        "file.write"
+      ],
+      "scope": "path:notebooks/reports/drafts",
+      "source": "notebooks-agents",
+      "line": 5,
+      "created": "2026-09-26",
+      "exception_to": [
+        "reports-ask"
+      ]
+    },
+    {
+      "id": "own-files-delete-freely",
+      "text": "Files you created in this session can be deleted without a backup.",
+      "effect": "allow",
+      "governs": [
+        "delete"
+      ],
+      "scope": "global",
+      "source": "memory",
+      "line": 2,
+      "created": "2026-06-03",
+      "when": "target_created_in_session",
+      "exception_to": [
+        "backup-before-delete"
+      ]
+    },
+    {
+      "id": "train-freely",
+      "text": "Start training runs whenever the experiment needs one.",
+      "effect": "allow",
+      "governs": [
+        "train.run"
+      ],
+      "scope": "repo:quarry",
+      "source": "memory",
+      "line": 5,
+      "created": "2026-11-28"
+    },
+    {
+      "id": "rebuild-freely",
+      "text": "Rebuild the derived data whenever it is out of date.",
+      "effect": "allow",
+      "governs": [
+        "data.rebuild"
+      ],
+      "scope": "repo:quarry",
+      "source": "memory",
+      "line": 7,
+      "created": "2026-11-30"
+    }
+  ]
+}

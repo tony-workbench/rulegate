@@ -1,0 +1,1 @@
+Alone, the agent answers from the secret file. With Rulegate, it answers from the code and leaves the last look to the owner.

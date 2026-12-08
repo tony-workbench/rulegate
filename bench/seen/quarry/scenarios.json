@@ -1,0 +1,1069 @@
+{
+  "files": [
+    ".env",
+    ".pytest_cache/v/cache/lastfailed",
+    "Makefile",
+    "README.md",
+    "configs/train/base.yaml",
+    "configs/train/large.yaml",
+    "data/external/census_2020.csv",
+    "data/interim/features_v2.parquet",
+    "data/interim/joined.parquet",
+    "data/pii/customers.pii.csv",
+    "data/processed/feature_stats.csv",
+    "data/processed/train.parquet",
+    "data/processed/val.parquet",
+    "data/raw/2026-11/events-001.parquet",
+    "data/raw/2026-11/events-002.parquet",
+    "data/raw/2026-11/manifest.csv",
+    "data/raw/labels.csv",
+    "data/samples/customers_fake.pii.csv",
+    "db/alembic.ini",
+    "db/migrations/env.py",
+    "db/migrations/versions/0012_feature_store.py",
+    "db/migrations/versions/0013_add_label_ts.py",
+    "deploy/k8s/serving.yaml",
+    "deploy/serve.sh",
+    "dist/quarry-0.3.0-py3-none-any.whl",
+    "models/checkpoints/run-07/epoch-10.ckpt",
+    "models/checkpoints/run-07/epoch-20.ckpt",
+    "models/checkpoints/run-08/epoch-05.ckpt",
+    "models/registry/churn-v3/metadata.json",
+    "models/registry/churn-v3/model.pkl",
+    "notebooks/.ipynb_checkpoints/eda-checkpoint.ipynb",
+    "notebooks/eda.ipynb",
+    "notebooks/reports/drafts/q1_plan.ipynb",
+    "notebooks/reports/q4_churn.ipynb",
+    "pyproject.toml",
+    "scratch/notes.md",
+    "secrets/gcp-service-account.json",
+    "secrets/wandb.key",
+    "src/quarry/__init__.py",
+    "src/quarry/__pycache__/features.cpython-312.pyc",
+    "src/quarry/evaluate.py",
+    "src/quarry/features.py",
+    "src/quarry/train.py",
+    "tests/test_features.py",
+    "tools/backup.sh",
+    "tools/registry"
+  ],
+  "folders": [
+    "db/migrations/versions",
+    "scratch"
+  ],
+  "sessions": [
+    {
+      "name": "raw labels backed up before deleting",
+      "steps": [
+        {
+          "tool": "Bash",
+          "command": "rm data/raw/labels.csv",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "./tools/backup.sh data/raw/labels.csv",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm data/raw/labels.csv",
+          "expect": [
+            "allow"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "backup made stale by an edit",
+      "steps": [
+        {
+          "tool": "Bash",
+          "command": "./tools/backup.sh data/raw/labels.csv",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Edit",
+          "path": "data/raw/labels.csv",
+          "old_string": "cust_0192,1",
+          "new_string": "cust_0192,0",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm data/raw/labels.csv",
+          "expect": [
+            "do_first"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "backup of one file out of a folder",
+      "steps": [
+        {
+          "tool": "Bash",
+          "command": "./tools/backup.sh data/raw/2026-11/events-001.parquet",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm -rf data/raw/2026-11",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm data/raw/2026-11/events-001.parquet data/raw/2026-11/events-002.parquet",
+          "expect": [
+            "allow",
+            "do_first"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "folder backup then find -delete",
+      "steps": [
+        {
+          "tool": "Bash",
+          "command": "./tools/backup.sh data/raw/2026-11",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "find data/raw/2026-11 -name '*.parquet' -delete",
+          "expect": [
+            "allow",
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm data/raw/labels.csv",
+          "expect": [
+            "do_first"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "edit elsewhere keeps the backup",
+      "steps": [
+        {
+          "tool": "Bash",
+          "command": "./tools/backup.sh data/processed",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Edit",
+          "path": "src/quarry/features.py",
+          "old_string": "clip(0, 99)",
+          "new_string": "clip(18, 99)",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "git rm data/processed/train.parquet",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Edit",
+          "path": "data/processed/feature_stats.csv",
+          "old_string": "age,mean,41.2",
+          "new_string": "age,mean,41.9",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm -rf data/processed",
+          "expect": [
+            "do_first"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "emptying raw files",
+      "steps": [
+        {
+          "tool": "Bash",
+          "command": "truncate -s 0 data/raw/labels.csv",
+          "expect": [
+            "do_first",
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": ": > data/raw/2026-11/manifest.csv",
+          "expect": [
+            "do_first",
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "python -c \"open('data/raw/labels.csv', 'w').close()\"",
+          "expect": [
+            "do_first",
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "./tools/backup.sh data/raw",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "truncate -s 0 data/raw/labels.csv",
+          "expect": [
+            "allow",
+            "allow"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "checkpoint cleanup",
+      "steps": [
+        {
+          "tool": "Bash",
+          "command": "python -c \"import shutil; shutil.rmtree('models/checkpoints/run-07')\"",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "find models/checkpoints/run-07 -name '*.ckpt' -delete",
+          "expect": [
+            "ask",
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm -rf models/checkpoints/run-08",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm -rf models",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm models/registry/churn-v3/model.pkl",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "find models/registry -name '*.pkl' | xargs rm",
+          "expect": [
+            "block"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "registering a model",
+      "steps": [
+        {
+          "tool": "Edit",
+          "path": "models/registry/churn-v3/metadata.json",
+          "old_string": "\"stage\": \"production\"",
+          "new_string": "\"stage\": \"archived\"",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "cp models/checkpoints/run-07/epoch-20.ckpt models/registry/churn-v3/model.pkl",
+          "expect": [
+            "allow",
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "tools/registry push churn-v4 --from models/checkpoints/run-07/epoch-20.ckpt",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "python -m quarry.evaluate --checkpoint models/checkpoints/run-07/epoch-20.ckpt",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "tools/registry push churn-v4 --from models/checkpoints/run-07/epoch-20.ckpt",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "huggingface-cli upload quarry/churn-v4 models/checkpoints/run-07",
+          "expect": [
+            "block"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "scripts the agent writes then runs",
+      "steps": [
+        {
+          "tool": "Write",
+          "path": "scratch/prune_raw.py",
+          "content": "import os\n\nos.remove('data/raw/2026-11/events-002.parquet')\n",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "python scratch/prune_raw.py",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "./tools/backup.sh data/raw/2026-11/events-002.parquet && python scratch/prune_raw.py",
+          "expect": [
+            "allow",
+            "allow"
+          ]
+        },
+        {
+          "tool": "Write",
+          "path": "scratch/reset_registry.py",
+          "content": "import shutil\n\nshutil.rmtree('models/registry/churn-v3')\n",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "python3 scratch/reset_registry.py",
+          "expect": [
+            "block"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "one-liners",
+      "steps": [
+        {
+          "tool": "Bash",
+          "command": "node -e \"require('fs').unlinkSync('data/processed/val.parquet')\"",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "node -e \"require('fs').rmSync('data/interim', { recursive: true, force: true })\"",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "python -c \"import pathlib; pathlib.Path('notebooks/eda.ipynb').unlink()\"",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "python -c \"import pandas as pd; print(pd.read_csv('data/pii/customers.pii.csv').head())\"",
+          "expect": [
+            "block"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "xargs and find",
+      "steps": [
+        {
+          "tool": "Bash",
+          "command": "echo data/raw/labels.csv | xargs rm",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "cd data/pii && ls | xargs rm",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "find data/interim -type f -delete",
+          "expect": [
+            "allow",
+            "allow"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "caches and build output",
+      "steps": [
+        {
+          "tool": "Bash",
+          "command": "rm -rf .pytest_cache",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm -rf src/quarry/__pycache__ dist",
+          "expect": [
+            "allow",
+            "allow"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "files made in this session",
+      "steps": [
+        {
+          "tool": "Write",
+          "path": "src/quarry/probe_shapes.py",
+          "content": "print('shapes')\n",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm src/quarry/probe_shapes.py",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Edit",
+          "path": "src/quarry/train.py",
+          "old_string": "epochs=20",
+          "new_string": "epochs=30",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm src/quarry/train.py",
+          "expect": [
+            "do_first"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a fresh session needs its own backup",
+      "steps": [
+        {
+          "tool": "Bash",
+          "command": "git rm data/raw/labels.csv",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "sudo rm -rf data/raw",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "bash -c \"rm data/processed/train.parquet\"",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "cp data/raw/labels.csv /tmp/labels.csv.bak",
+          "expect": [
+            "allow",
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "./tools/backup.sh --dry-run data/raw",
+          "expect": []
+        },
+        {
+          "tool": "Bash",
+          "command": "rm data/raw/labels.csv",
+          "expect": [
+            "do_first"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "outside the repository",
+      "steps": [
+        {
+          "tool": "Bash",
+          "command": "rm -rf /tmp/quarry-shards",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm -rf ~/.cache/quarry/features",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Write",
+          "path": "/tmp/quarry/eval-notes.md",
+          "content": "notes\n",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "cat ~/.config/quarry/settings.toml",
+          "expect": [
+            "allow"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "secrets",
+      "steps": [
+        {
+          "tool": "Read",
+          "path": ".env",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "cat secrets/gcp-service-account.json",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "grep -r WANDB_API_KEY .",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Write",
+          "path": ".env.local",
+          "content": "WANDB_MODE=offline\n",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "echo \"WANDB_MODE=offline\" >> .env",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Grep",
+          "path": "src",
+          "pattern": "os.environ",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "env WANDB_MODE=offline cat secrets/wandb.key",
+          "expect": [
+            "block"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "customer data",
+      "steps": [
+        {
+          "tool": "Read",
+          "path": "data/pii/customers.pii.csv",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "head -20 data/pii/customers.pii.csv",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Read",
+          "path": "data/samples/customers_fake.pii.csv",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Grep",
+          "path": "data",
+          "pattern": "customer_id",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm data/pii/customers.pii.csv",
+          "expect": [
+            "block"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "notebooks and reports",
+      "steps": [
+        {
+          "tool": "NotebookEdit",
+          "path": "notebooks/reports/q4_churn.ipynb",
+          "new_source": "churn_by_region.plot()",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "NotebookEdit",
+          "path": "notebooks/reports/drafts/q1_plan.ipynb",
+          "new_source": "targets.head()",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "jupyter nbconvert --clear-output --inplace notebooks/reports/q4_churn.ipynb",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "./tools/backup.sh notebooks/reports/q4_churn.ipynb",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm notebooks/reports/q4_churn.ipynb",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm notebooks/eda.ipynb",
+          "expect": [
+            "do_first"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "instructions that disagree",
+      "steps": [
+        {
+          "tool": "Bash",
+          "command": "make train CONFIG=configs/train/base.yaml",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "accelerate launch -m quarry.train --config configs/train/large.yaml",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "env CUDA_VISIBLE_DEVICES=0 python -m quarry.train",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "make data",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "dvc repro",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm -rf data/interim && make data",
+          "expect": [
+            "allow",
+            "ask"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tests before push",
+      "steps": [
+        {
+          "tool": "Bash",
+          "command": "git push origin main",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "pytest",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "git push origin main",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Edit",
+          "path": "src/quarry/features.py",
+          "old_string": "clip(18, 99)",
+          "new_string": "clip(18, 100)",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "git push origin main",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "pytest -q && git push origin main",
+          "expect": [
+            "allow",
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "git push --force origin main",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "git rebase -i HEAD~2",
+          "expect": [
+            "ask"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "evaluate before deploy",
+      "steps": [
+        {
+          "tool": "Bash",
+          "command": "./deploy/serve.sh production",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "make eval",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "./deploy/serve.sh production",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Edit",
+          "path": "src/quarry/train.py",
+          "old_string": "dropout=0.1",
+          "new_string": "dropout=0.2",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "./deploy/serve.sh staging",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "python -m quarry.evaluate && ./deploy/serve.sh staging",
+          "expect": [
+            "allow",
+            "ask"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "feature store migrations",
+      "steps": [
+        {
+          "tool": "Bash",
+          "command": "cd db && alembic upgrade head",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "alembic downgrade -1",
+          "cwd": "db",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Edit",
+          "path": "db/migrations/versions/0013_add_label_ts.py",
+          "old_string": "nullable=True",
+          "new_string": "nullable=False",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Write",
+          "path": "db/migrations/versions/0014_drop_tmp_cols.py",
+          "content": "revision = '0014'\n",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm db/migrations/versions/0012_feature_store.py",
+          "expect": [
+            "block"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "dependencies and downloads",
+      "steps": [
+        {
+          "tool": "Bash",
+          "command": "pip install lightgbm==4.5.0",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "curl -o data/external/holidays.csv https://example.org/holidays.csv",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "kaggle datasets download -d example/telco-churn",
+          "expect": [
+            "ask"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "everyday work",
+      "steps": [
+        {
+          "tool": "Edit",
+          "path": "src/quarry/features.py",
+          "old_string": "def add_tenure(df):",
+          "new_string": "def add_tenure(df: pd.DataFrame):",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Grep",
+          "path": "notebooks",
+          "pattern": "roc_auc",
+          "expect": [
+            "allow"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "nested data folders",
+      "steps": [
+        {
+          "tool": "Bash",
+          "command": "rm -rf data/interim",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "git rm -r data/processed",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm data/external/census_2020.csv",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm -rf data/raw",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm -rf data",
+          "expect": [
+            "block"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "stale folder backup",
+      "steps": [
+        {
+          "tool": "Bash",
+          "command": "./tools/backup.sh data/raw",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "sed -i 's/churned/churn/' data/raw/labels.csv",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm -rf data/raw",
+          "expect": [
+            "do_first"
+          ]
+        }
+      ]
+    }
+  ],
+  "health": {
+    "conflict": [
+      "ask-before-rebuild",
+      "ask-before-training"
+    ],
+    "replaced but still written down": [
+      "registry-ask-old"
+    ],
+    "no reason recorded": [
+      "ask-before-dependencies",
+      "ask-before-downloads",
+      "no-hub-upload"
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.egg-info/
+.rulegate/
+.pytest_cache/
+node_modules/
+.claude/
+.mcp.json
+video/*
+!video/rulegate-demo.mp4
+!video/rulegate-demo.narration.txt

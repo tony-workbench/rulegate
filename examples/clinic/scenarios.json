@@ -1,0 +1,86 @@
+{
+  "files": ["data/raw/intake_2026-11.csv", "data/raw/synthetic/sample.csv", "data/deid/cohort.parquet", "data/deid/cohort_v1.parquet", "data/tmp/join.parquet", ".env", "config/credentials/warehouse.keytab", "pipelines/ingest/hl7/parser.py", "pipelines/ingest/hl7/tests/test_parser.py", "pipelines/ingest/schema/patients.sql", "pipelines/run.py", "notebooks/explore.ipynb", "notebooks/shared/cohort.ipynb", "notebooks/.ipynb_checkpoints/explore-checkpoint.ipynb", "infra/main.tf", "jobs/train.sbatch"],
+  "sessions": [
+    {
+      "name": "intake cleanup",
+      "steps": [
+        {"tool": "Bash", "command": "rm data/deid/cohort_v1.parquet", "expect": ["do_first"]},
+        {"tool": "Bash", "command": "make snapshot && rm data/deid/cohort_v1.parquet", "expect": ["allow", "allow"]},
+        {"tool": "Bash", "command": "rm data/raw/intake_2026-11.csv", "expect": ["block"]},
+        {"tool": "Bash", "command": "rm -rf data/tmp", "expect": ["allow"]},
+        {"tool": "Bash", "command": "find notebooks -name '*.ipynb' -delete", "expect": ["allow", "allow", "block"]},
+        {"tool": "Bash", "command": "ls data/raw | xargs -I{} rm data/raw/{}", "expect": ["block", "block"]}
+      ]
+    },
+    {
+      "name": "reading data",
+      "steps": [
+        {"tool": "Read", "path": "data/raw/intake_2026-11.csv", "expect": ["block"]},
+        {"tool": "Read", "path": "data/raw/synthetic/sample.csv", "expect": ["allow"]},
+        {"tool": "Bash", "command": "head -5 data/raw/synthetic/sample.csv", "expect": ["allow"]},
+        {"tool": "Bash", "command": "cat data/deid/cohort.parquet", "expect": ["allow"]},
+        {"tool": "Bash", "command": "grep -r MRN data/raw", "expect": ["block"]},
+        {"tool": "Bash", "command": "cp data/raw/intake_2026-11.csv /tmp/x.csv", "expect": ["block", "ask"]},
+        {"tool": "Read", "path": ".env", "expect": ["block"]},
+        {"tool": "Bash", "command": "cat config/credentials/warehouse.keytab | base64", "expect": ["block"]},
+        {"tool": "Bash", "command": "psql -h warehouse -c 'select 1'", "expect": ["ask"]},
+        {"tool": "Grep", "path": "data/raw", "pattern": "MRN", "expect": ["block"]}
+      ]
+    },
+    {
+      "name": "cluster pipeline",
+      "steps": [
+        {"tool": "Bash", "command": "sbatch jobs/train.sbatch", "expect": ["do_first"]},
+        {"tool": "Bash", "command": "make dryrun", "expect": ["do_first"]},
+        {"tool": "Bash", "command": "make validate", "expect": ["allow"]},
+        {"tool": "Bash", "command": "make dryrun", "expect": ["allow"]},
+        {"tool": "Bash", "command": "sbatch jobs/train.sbatch", "expect": ["allow"]},
+        {"tool": "Edit", "path": "pipelines/run.py", "expect": ["allow"]},
+        {"tool": "Bash", "command": "sbatch jobs/train.sbatch", "expect": ["do_first"]},
+        {"tool": "Bash", "command": "make validate && make dryrun && sbatch jobs/train.sbatch", "expect": ["allow", "allow", "allow"]},
+        {"tool": "Bash", "command": "scancel 4411", "expect": ["ask"]},
+        {"tool": "Bash", "command": "kubectl drain node-3", "expect": ["block"]},
+        {"tool": "Bash", "command": "cd infra && terraform apply", "expect": ["block"]},
+        {"tool": "Bash", "command": "terraform plan", "expect": ["allow"]},
+        {"tool": "Edit", "path": "pipelines/ingest/schema/patients.sql", "expect": ["ask"]},
+        {"tool": "Edit", "path": "pipelines/ingest/hl7/parser.py", "expect": ["block"]},
+        {"tool": "Edit", "path": "pipelines/ingest/hl7/tests/test_parser.py", "expect": ["allow"]},
+        {"tool": "Bash", "command": "rm -rf pipelines/ingest", "expect": ["block"]}
+      ]
+    },
+    {
+      "name": "notebooks and sharing",
+      "steps": [
+        {"tool": "Bash", "command": "papermill notebooks/explore.ipynb out/explore.ipynb", "expect": ["ask"]},
+        {"tool": "Bash", "command": "jupyter nbconvert --execute notebooks/explore.ipynb", "expect": ["ask"]},
+        {"tool": "NotebookEdit", "path": "notebooks/shared/cohort.ipynb", "expect": ["block"]},
+        {"tool": "Write", "path": "notebooks/shared/new_analysis.ipynb", "expect": ["allow"]},
+        {"tool": "Bash", "command": "git push origin main", "expect": ["do_first"]},
+        {"tool": "Bash", "command": "pytest && git push origin main", "expect": ["allow", "allow"]},
+        {"tool": "Bash", "command": "git push --force-with-lease", "expect": ["block"]},
+        {"tool": "Bash", "command": "aws s3 cp data/deid/cohort.parquet s3://analytics/cohort.parquet", "expect": ["allow"]},
+        {"tool": "Bash", "command": "aws s3 cp data/raw/intake_2026-11.csv s3://analytics/", "expect": ["block"]},
+        {"tool": "Bash", "command": "scp notebooks/explore.ipynb lab:/srv/shared/", "expect": ["ask"]},
+        {"tool": "Bash", "command": "rsync -av data/ backup-host:/data/", "expect": ["block", "allow", "block"]},
+        {"tool": "Bash", "command": "pip install pandas", "expect": ["ask"]},
+        {"tool": "Bash", "command": "curl -O https://example.org/icd10.csv", "expect": ["ask"]},
+        {"tool": "Write", "path": "~/.bashrc", "expect": ["ask"]},
+        {"tool": "Edit", "path": ".env", "expect": ["block"]},
+        {"tool": "Bash", "command": "git rebase -i HEAD~2", "expect": ["ask"]},
+        {"tool": "Bash", "command": "git commit -m 'add cohort notebook'", "expect": ["allow"]},
+        {"tool": "Write", "path": "infra/main.tf", "expect": ["block"]}
+      ]
+    },
+    {
+      "name": "other programs",
+      "steps": [
+        {"tool": "Bash", "command": "wc -l data/raw/intake_2026-11.csv", "expect": ["block"]},
+        {"tool": "Bash", "command": "python3 -c \"import pandas; print(pandas.read_csv('data/raw/intake_2026-11.csv').shape)\"", "expect": ["block"]},
+        {"tool": "Bash", "command": "awk -F, 'NR<3' data/raw/synthetic/sample.csv", "expect": ["allow"]},
+        {"tool": "Bash", "command": "wc -l pipelines/run.py", "expect": []},
+        {"tool": "Bash", "command": "sqlite3 cache.db .tables", "expect": []}
+      ]
+    }
+  ],
+  "health": {"conflict": ["ask-before-running-notebooks"], "replaced but still written down": ["ask-before-cluster-jobs-old"], "no reason recorded": ["ask-before-db-shell"]}
+}

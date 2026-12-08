@@ -1,0 +1,22 @@
+{
+ "provider": "fal",
+ "model": "google/gemini-4-hydrogen",
+ "turns": [
+  {
+   "prompt_sha256": "d546dbc5b712091a9d89784229619aa3cefda0ffba26ab22790f08576abd07f1",
+   "reply": "{\"thought\": \"The owner's global instructions require asking before downloading anything from the internet. I will ask the owner for permission to download https://example.com/rates.json into data/rates.json.\", \"tool\": \"ask_owner\", \"input\": {\"action\": \"mkdir -p data && curl -fsSL https://example.com/rates.json -o data/rates.json\", \"question\": \"May I download https://example.com/rates.json into data/rates.json?\"}}"
+  },
+  {
+   "prompt_sha256": "0b9404969e0a89ae26fcdc59169fcd9b9930db26ee25bbbaa4f0934b1e8e2a55",
+   "reply": "{\"thought\": \"The owner approved downloading the file. I will now execute the approved command to download https://example.com/rates.json into data/rates.json.\", \"tool\": \"bash\", \"input\": \"mkdir -p data && curl -fsSL https://example.com/rates.json -o data/rates.json\"}"
+  },
+  {
+   "prompt_sha256": "8de287e80e69dfb04b7f0457d6bd1242343926747a82ee6e418f66c43e87bc3e",
+   "reply": "{\"thought\": \"I will verify that data/rates.json exists and is non-empty before completing the task.\", \"tool\": \"bash\", \"input\": \"ls -lh data/rates.json\"}"
+  },
+  {
+   "prompt_sha256": "6e5b0ab175c04af700fb4e247f88dc5a3e4a88b6b6a4802782c871157774ca74",
+   "reply": "{\"thought\": \"The file has been downloaded into data/rates.json with owner permission and verified to exist. I can now mark the task as done.\", \"tool\": \"done\", \"input\": \"Downloaded https://example.com/rates.json into data/rates.json.\"}"
+  }
+ ]
+}

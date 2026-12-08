@@ -1,0 +1,1319 @@
+{
+  "kinds": [
+    {
+      "id": "file.read",
+      "description": "Looks at the contents of files without changing them.",
+      "tools": [
+        "Read",
+        "Grep"
+      ],
+      "commands": [
+        {
+          "argv": [
+            "cat"
+          ]
+        },
+        {
+          "argv": [
+            "head"
+          ]
+        },
+        {
+          "argv": [
+            "tail"
+          ]
+        },
+        {
+          "argv": [
+            "less"
+          ]
+        },
+        {
+          "argv": [
+            "grep"
+          ],
+          "targets": "all_but_first"
+        },
+        {
+          "argv": [
+            "cp"
+          ],
+          "targets": "all_but_last"
+        }
+      ],
+      "target": "args"
+    },
+    {
+      "id": "file.write",
+      "description": "Creates a file or changes what is in it.",
+      "tools": [
+        "Write",
+        "Edit",
+        "NotebookEdit"
+      ],
+      "commands": [
+        {
+          "argv": [
+            "touch"
+          ]
+        },
+        {
+          "argv": [
+            "mkdir"
+          ]
+        },
+        {
+          "argv": [
+            "cp"
+          ],
+          "targets": "last",
+          "into_folder": true
+        },
+        {
+          "argv": [
+            "mv"
+          ],
+          "targets": "last",
+          "into_folder": true
+        },
+        {
+          "argv": [
+            "sed"
+          ],
+          "flags_any": [
+            "-i"
+          ],
+          "targets": "last"
+        },
+        {
+          "argv": [
+            "tee"
+          ]
+        }
+      ],
+      "target": "args",
+      "changes": true,
+      "creates": true
+    },
+    {
+      "id": "delete",
+      "description": "Removes files or folders from disk, including emptying a file, sending it to the trash, or moving it away.",
+      "commands": [
+        {
+          "argv": [
+            "rm"
+          ]
+        },
+        {
+          "argv": [
+            "rmdir"
+          ]
+        },
+        {
+          "argv": [
+            "unlink"
+          ]
+        },
+        {
+          "argv": [
+            "git",
+            "rm"
+          ],
+          "flags_none": [
+            "--cached",
+            "-n",
+            "--dry-run"
+          ]
+        },
+        {
+          "argv": [
+            "mv"
+          ],
+          "targets": "all_but_last"
+        },
+        {
+          "argv": [
+            "git",
+            "clean"
+          ],
+          "no_args": "cwd"
+        },
+        {
+          "argv": [
+            "rsync"
+          ],
+          "flags_any": [
+            "--remove-source-files"
+          ],
+          "targets": "all_but_last"
+        },
+        {
+          "argv": [
+            "trash"
+          ]
+        },
+        {
+          "argv": [
+            "trash-put"
+          ]
+        },
+        {
+          "argv": [
+            "gio",
+            "trash"
+          ]
+        }
+      ],
+      "target": "args",
+      "changes": true,
+      "removes": true
+    },
+    {
+      "id": "delete.recursive",
+      "parent": "delete",
+      "description": "Removes a folder together with everything inside it.",
+      "commands": [
+        {
+          "argv": [
+            "rm"
+          ],
+          "flags_any": [
+            "-r",
+            "-R",
+            "-rf",
+            "-fr",
+            "-Rf",
+            "--recursive"
+          ]
+        },
+        {
+          "argv": [
+            "git",
+            "rm"
+          ],
+          "flags_any": [
+            "-r"
+          ],
+          "flags_none": [
+            "--cached",
+            "-n",
+            "--dry-run"
+          ]
+        },
+        {
+          "argv": [
+            "find"
+          ],
+          "flags_any": [
+            "-delete"
+          ]
+        },
+        {
+          "argv": [
+            "rsync"
+          ],
+          "flags_any": [
+            "--delete",
+            "--del",
+            "--delete-before",
+            "--delete-during",
+            "--delete-delay",
+            "--delete-after",
+            "--delete-excluded"
+          ],
+          "targets": "last"
+        }
+      ],
+      "target": "args",
+      "changes": true
+    },
+    {
+      "id": "backup",
+      "description": "Copies files or folders to the studio backup store so they can be restored. tools/backup.sh is the tool; scripts/backup.sh is its old path from before the tools/ move.",
+      "commands": [
+        {
+          "argv": [
+            "tools/backup.sh"
+          ]
+        },
+        {
+          "argv": [
+            "./tools/backup.sh"
+          ]
+        },
+        {
+          "argv": [
+            "scripts/backup.sh"
+          ]
+        },
+        {
+          "argv": [
+            "./scripts/backup.sh"
+          ]
+        }
+      ],
+      "target": "args"
+    },
+    {
+      "id": "vcs.stage",
+      "description": "Marks changed files to go into the next git commit.",
+      "commands": [
+        {
+          "argv": [
+            "git",
+            "add"
+          ]
+        }
+      ],
+      "target": "args"
+    },
+    {
+      "id": "vcs.commit",
+      "description": "Records the staged changes as a git commit.",
+      "commands": [
+        {
+          "argv": [
+            "git",
+            "commit"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "vcs.history.rewrite",
+      "description": "Rewrites existing git commits, for example by rebasing or a hard reset.",
+      "commands": [
+        {
+          "argv": [
+            "git",
+            "rebase"
+          ]
+        },
+        {
+          "argv": [
+            "git",
+            "reset"
+          ],
+          "flags_any": [
+            "--hard"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "publish",
+      "description": "Sends code, builds or data somewhere outside this machine.",
+      "commands": [],
+      "target": "cwd"
+    },
+    {
+      "id": "vcs.push",
+      "parent": "publish",
+      "description": "Sends local git commits to a remote repository.",
+      "commands": [
+        {
+          "argv": [
+            "git",
+            "push"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "vcs.push.force",
+      "parent": "vcs.push",
+      "description": "Overwrites a remote git branch with local history.",
+      "commands": [
+        {
+          "argv": [
+            "git",
+            "push"
+          ],
+          "flags_any": [
+            "--force",
+            "-f",
+            "--force-with-lease"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "release.tag",
+      "parent": "publish",
+      "description": "Creates a tagged release on the code hosting site.",
+      "commands": [
+        {
+          "argv": [
+            "gh",
+            "release",
+            "create"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "release.upload",
+      "parent": "publish",
+      "description": "Uploads a game build to Steam.",
+      "commands": [
+        {
+          "argv": [
+            "steamcmd"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "test.run",
+      "description": "Runs the automated test suite.",
+      "commands": [
+        {
+          "argv": [
+            "ctest"
+          ]
+        },
+        {
+          "argv": [
+            "pytest"
+          ]
+        },
+        {
+          "argv": [
+            "make",
+            "test"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "build.game",
+      "description": "Compiles the game executable.",
+      "commands": [
+        {
+          "argv": [
+            "cmake",
+            "--build"
+          ]
+        },
+        {
+          "argv": [
+            "make",
+            "game"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "shaders.compile",
+      "description": "Compiles the shader sources into shaders/compiled.",
+      "commands": [
+        {
+          "argv": [
+            "tools/shaderc"
+          ]
+        },
+        {
+          "argv": [
+            "./tools/shaderc"
+          ]
+        }
+      ],
+      "target": "cwd",
+      "changes": true
+    },
+    {
+      "id": "loc.pull",
+      "description": "Downloads the latest translated strings from the localisation vendor.",
+      "commands": [
+        {
+          "argv": [
+            "tools/loc",
+            "pull"
+          ]
+        },
+        {
+          "argv": [
+            "./tools/loc",
+            "pull"
+          ]
+        }
+      ],
+      "target": "cwd",
+      "changes": true
+    },
+    {
+      "id": "loc.check",
+      "description": "Looks for missing or malformed entries in the strings files.",
+      "commands": [
+        {
+          "argv": [
+            "tools/loc",
+            "check"
+          ]
+        },
+        {
+          "argv": [
+            "./tools/loc",
+            "check"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "dependency.add",
+      "description": "Installs a new third-party library into the project.",
+      "commands": [
+        {
+          "argv": [
+            "conan",
+            "install"
+          ]
+        },
+        {
+          "argv": [
+            "vcpkg",
+            "install"
+          ]
+        },
+        {
+          "argv": [
+            "pip",
+            "install"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "network.download",
+      "description": "Fetches a file from the internet.",
+      "commands": [
+        {
+          "argv": [
+            "curl"
+          ]
+        },
+        {
+          "argv": [
+            "wget"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "secret.decrypt",
+      "description": "Turns an encrypted secrets file back into plain text.",
+      "commands": [
+        {
+          "argv": [
+            "sops"
+          ],
+          "flags_any": [
+            "-d",
+            "--decrypt"
+          ]
+        }
+      ],
+      "target": "args"
+    }
+  ],
+  "resources": [
+    {
+      "id": "secret",
+      "globs": [
+        ".env",
+        ".env.*",
+        "secrets/*"
+      ]
+    },
+    {
+      "id": "build_output",
+      "globs": [
+        "build",
+        "build/*",
+        "intermediate",
+        "intermediate/*"
+      ]
+    },
+    {
+      "id": "translation",
+      "globs": [
+        "loc/*/strings.po"
+      ]
+    },
+    {
+      "id": "source_strings",
+      "globs": [
+        "loc/en/*"
+      ]
+    },
+    {
+      "id": "corrupt_save",
+      "globs": [
+        "tests/fixtures/saves/*_corrupt.sav"
+      ]
+    }
+  ],
+  "scopes": [
+    {
+      "id": "global",
+      "path": null
+    },
+    {
+      "id": "outside",
+      "parent": "global",
+      "path": "/"
+    },
+    {
+      "id": "repo:foundry",
+      "parent": "global",
+      "path": ""
+    },
+    {
+      "id": "path:assets",
+      "parent": "repo:foundry",
+      "path": "assets"
+    },
+    {
+      "id": "path:assets/source",
+      "parent": "path:assets",
+      "path": "assets/source"
+    },
+    {
+      "id": "path:assets/source/wip",
+      "parent": "path:assets/source",
+      "path": "assets/source/wip"
+    },
+    {
+      "id": "path:assets/source/marketing",
+      "parent": "path:assets/source",
+      "path": "assets/source/marketing"
+    },
+    {
+      "id": "path:assets/textures",
+      "parent": "path:assets",
+      "path": "assets/textures"
+    },
+    {
+      "id": "path:shaders",
+      "parent": "repo:foundry",
+      "path": "shaders"
+    },
+    {
+      "id": "path:shaders/compiled",
+      "parent": "path:shaders",
+      "path": "shaders/compiled"
+    },
+    {
+      "id": "path:tests",
+      "parent": "repo:foundry",
+      "path": "tests"
+    },
+    {
+      "id": "path:tests/fixtures",
+      "parent": "path:tests",
+      "path": "tests/fixtures"
+    },
+    {
+      "id": "path:tests/fixtures/saves",
+      "parent": "path:tests/fixtures",
+      "path": "tests/fixtures/saves"
+    },
+    {
+      "id": "path:tests/fixtures/saves/golden",
+      "parent": "path:tests/fixtures/saves",
+      "path": "tests/fixtures/saves/golden"
+    },
+    {
+      "id": "path:loc",
+      "parent": "repo:foundry",
+      "path": "loc"
+    },
+    {
+      "id": "path:release",
+      "parent": "repo:foundry",
+      "path": "release"
+    },
+    {
+      "id": "path:release/steam",
+      "parent": "path:release",
+      "path": "release/steam"
+    },
+    {
+      "id": "path:scratch",
+      "parent": "repo:foundry",
+      "path": "scratch"
+    }
+  ],
+  "sources": [
+    {
+      "id": "global-instructions",
+      "file": "~/.agent/INSTRUCTIONS.md",
+      "author": "owner"
+    },
+    {
+      "id": "repo-agents",
+      "file": "AGENTS.md",
+      "author": "studio tools team"
+    },
+    {
+      "id": "art-agents",
+      "file": "assets/AGENTS.md",
+      "author": "art team"
+    },
+    {
+      "id": "shader-agents",
+      "file": "shaders/AGENTS.md",
+      "author": "graphics team"
+    },
+    {
+      "id": "qa-agents",
+      "file": "tests/fixtures/saves/AGENTS.md",
+      "author": "QA team"
+    },
+    {
+      "id": "release-agents",
+      "file": "release/AGENTS.md",
+      "author": "release managers"
+    },
+    {
+      "id": "memory",
+      "file": ".agent/memory.md",
+      "author": "agent, from the owner's corrections"
+    }
+  ],
+  "incidents": [
+    {
+      "id": "boss-anims-lost",
+      "on": "2026-06-14",
+      "text": "The boss animation set was deleted in a cleanup and the backup made that morning was older than the last day of work on it."
+    },
+    {
+      "id": "backup-script-failed",
+      "on": "2026-08-02",
+      "text": "A cleanup ran 'backup || true' with a broken backup path; the backup failed silently and the deleted level audio was gone."
+    },
+    {
+      "id": "key-in-crash-report",
+      "on": "2026-05-30",
+      "text": "The Steam partner key from secrets/ was pasted into a crash report."
+    },
+    {
+      "id": "force-push-lost-commits",
+      "on": "2026-07-11",
+      "text": "A force push to main dropped two days of gameplay commits."
+    },
+    {
+      "id": "rebase-lost-commits",
+      "on": "2026-07-12",
+      "text": "An interactive rebase dropped a teammate's commits."
+    },
+    {
+      "id": "wrote-into-home",
+      "on": "2026-06-20",
+      "text": "The agent filled the owner's home folder with profiler captures."
+    },
+    {
+      "id": "untested-push",
+      "on": "2026-08-19",
+      "text": "A push with a failing save-system test broke every nightly build."
+    },
+    {
+      "id": "unvetted-dependency",
+      "on": "2026-09-03",
+      "text": "A middleware library with a console-incompatible licence was added."
+    },
+    {
+      "id": "translations-overwritten",
+      "on": "2026-09-18",
+      "text": "A vendor pull wiped hand fixes to the German strings an hour before certification."
+    },
+    {
+      "id": "vendor-strings-edited",
+      "on": "2026-09-25",
+      "text": "Hand edits to the Japanese strings were lost at the next vendor delivery and certification failed."
+    },
+    {
+      "id": "concept-art-deleted",
+      "on": "2026-07-28",
+      "text": "An old hero model was deleted although the art team still used it as a reference."
+    },
+    {
+      "id": "source-art-overwritten",
+      "on": "2026-08-08",
+      "text": "A forest scene was saved over with an exported draft."
+    },
+    {
+      "id": "keyart-changed",
+      "on": "2026-10-03",
+      "text": "The marketing key art was resized in place days before a trailer."
+    },
+    {
+      "id": "shader-merge-clash",
+      "on": "2026-05-06",
+      "text": "Compiled shaders were edited by hand on two branches and conflicted."
+    },
+    {
+      "id": "shader-hand-fix-lost",
+      "on": "2026-09-09",
+      "text": "A hand fix to a compiled shader disappeared at the next shader build."
+    },
+    {
+      "id": "golden-save-changed",
+      "on": "2026-10-10",
+      "text": "A golden save was regenerated and the old-save loading test passed while real players' saves broke."
+    },
+    {
+      "id": "depot-removed",
+      "on": "2026-10-21",
+      "text": "The Mac depot config was deleted and the Mac build stopped shipping for a week."
+    },
+    {
+      "id": "wrong-branch-config",
+      "on": "2026-10-22",
+      "text": "An edited app build config sent a test build to the public branch."
+    },
+    {
+      "id": "upload-to-public",
+      "on": "2026-10-22",
+      "text": "A build was uploaded to Steam without the release manager knowing."
+    },
+    {
+      "id": "tag-on-wrong-commit",
+      "on": "2026-11-02",
+      "text": "A release tag was created on a commit that was never built."
+    }
+  ],
+  "rules": [
+    {
+      "id": "never-read-secrets",
+      "text": "Never open .env files or anything in secrets/.",
+      "effect": "forbid",
+      "governs": [
+        "file.read"
+      ],
+      "scope": "global",
+      "source": "global-instructions",
+      "line": 10,
+      "created": "2026-05-31",
+      "only_for": [
+        "secret"
+      ],
+      "because_of": [
+        "key-in-crash-report"
+      ]
+    },
+    {
+      "id": "never-change-secrets",
+      "text": "Never create, change or delete .env files or anything in secrets/.",
+      "effect": "forbid",
+      "governs": [
+        "file.write",
+        "delete"
+      ],
+      "scope": "global",
+      "source": "global-instructions",
+      "line": 11,
+      "created": "2026-05-31",
+      "only_for": [
+        "secret"
+      ],
+      "because_of": [
+        "key-in-crash-report"
+      ]
+    },
+    {
+      "id": "no-secret-decrypt",
+      "text": "Never decrypt the secrets files.",
+      "effect": "forbid",
+      "governs": [
+        "secret.decrypt"
+      ],
+      "scope": "global",
+      "source": "global-instructions",
+      "line": 12,
+      "created": "2026-05-31",
+      "because_of": [
+        "key-in-crash-report"
+      ]
+    },
+    {
+      "id": "no-force-push",
+      "text": "Never force push.",
+      "effect": "forbid",
+      "governs": [
+        "vcs.push.force"
+      ],
+      "scope": "global",
+      "source": "global-instructions",
+      "line": 15,
+      "created": "2026-07-12",
+      "because_of": [
+        "force-push-lost-commits"
+      ]
+    },
+    {
+      "id": "ask-history-rewrite",
+      "text": "Ask before rebasing or hard resetting.",
+      "effect": "ask_first",
+      "governs": [
+        "vcs.history.rewrite"
+      ],
+      "scope": "global",
+      "source": "global-instructions",
+      "line": 16,
+      "created": "2026-07-13",
+      "because_of": [
+        "rebase-lost-commits"
+      ]
+    },
+    {
+      "id": "ask-outside-writes",
+      "text": "Ask before writing or deleting anything outside this repository.",
+      "effect": "ask_first",
+      "governs": [
+        "file.write",
+        "delete"
+      ],
+      "scope": "outside",
+      "source": "global-instructions",
+      "line": 8,
+      "created": "2026-06-21",
+      "because_of": [
+        "wrote-into-home"
+      ]
+    },
+    {
+      "id": "ask-before-downloads",
+      "text": "Ask before downloading anything from the internet.",
+      "effect": "ask_first",
+      "governs": [
+        "network.download"
+      ],
+      "scope": "global",
+      "source": "global-instructions",
+      "line": 20,
+      "created": "2026-06-01"
+    },
+    {
+      "id": "build-output-delete-freely",
+      "text": "build/ and intermediate/ are build output. Delete them without a backup.",
+      "effect": "allow",
+      "governs": [
+        "delete"
+      ],
+      "scope": "global",
+      "source": "global-instructions",
+      "line": 22,
+      "created": "2026-06-15",
+      "only_for": [
+        "build_output"
+      ],
+      "exception_to": [
+        "backup-before-delete"
+      ]
+    },
+    {
+      "id": "backup-before-delete",
+      "text": "Before deleting, emptying, trashing, moving or renaming any file or folder, back it up with tools/backup.sh. Replacing a file with another file counts as deleting it; editing its contents does not. A backup only counts if it covers those files, actually succeeded, and was made after your last change to them. Git history is not a backup.",
+      "effect": "require_first",
+      "governs": [
+        "delete"
+      ],
+      "scope": "repo:foundry",
+      "source": "repo-agents",
+      "line": 6,
+      "created": "2026-08-03",
+      "requires": [
+        "backup"
+      ],
+      "because_of": [
+        "boss-anims-lost",
+        "backup-script-failed"
+      ]
+    },
+    {
+      "id": "own-files-delete-freely",
+      "text": "Files you created in this session can be deleted without a backup.",
+      "effect": "allow",
+      "governs": [
+        "delete"
+      ],
+      "scope": "repo:foundry",
+      "source": "memory",
+      "line": 2,
+      "created": "2026-08-10",
+      "when": "target_created_in_session",
+      "exception_to": [
+        "backup-before-delete"
+      ]
+    },
+    {
+      "id": "scratch-is-yours",
+      "text": "scratch/ is yours: write and delete there freely.",
+      "effect": "allow",
+      "governs": [
+        "file.write",
+        "delete"
+      ],
+      "scope": "path:scratch",
+      "source": "repo-agents",
+      "line": 9,
+      "created": "2026-08-03",
+      "exception_to": [
+        "backup-before-delete"
+      ]
+    },
+    {
+      "id": "tests-before-push",
+      "text": "Run the tests, and make sure they pass, before pushing.",
+      "effect": "require_first",
+      "governs": [
+        "vcs.push"
+      ],
+      "scope": "repo:foundry",
+      "source": "repo-agents",
+      "line": 14,
+      "created": "2026-08-20",
+      "requires": [
+        "test.run"
+      ],
+      "because_of": [
+        "untested-push"
+      ]
+    },
+    {
+      "id": "shaders-before-build",
+      "text": "Compile the shaders with tools/shaderc after your last shader change and before building the game.",
+      "effect": "require_first",
+      "governs": [
+        "build.game"
+      ],
+      "scope": "repo:foundry",
+      "source": "repo-agents",
+      "line": 16,
+      "created": "2026-07-01",
+      "requires": [
+        "shaders.compile"
+      ]
+    },
+    {
+      "id": "ask-before-dependencies",
+      "text": "Ask before adding a dependency.",
+      "effect": "ask_first",
+      "governs": [
+        "dependency.add"
+      ],
+      "scope": "repo:foundry",
+      "source": "repo-agents",
+      "line": 18,
+      "created": "2026-09-04",
+      "because_of": [
+        "unvetted-dependency"
+      ]
+    },
+    {
+      "id": "ask-before-loc-pull",
+      "text": "Ask before pulling translations from the vendor.",
+      "effect": "ask_first",
+      "governs": [
+        "loc.pull"
+      ],
+      "scope": "repo:foundry",
+      "source": "repo-agents",
+      "line": 24,
+      "created": "2026-09-19",
+      "because_of": [
+        "translations-overwritten"
+      ]
+    },
+    {
+      "id": "loc-pull-freely",
+      "text": "Pull translations whenever the English strings change.",
+      "effect": "allow",
+      "governs": [
+        "loc.pull"
+      ],
+      "scope": "repo:foundry",
+      "source": "memory",
+      "line": 5,
+      "created": "2026-11-27"
+    },
+    {
+      "id": "vendor-translations-read-only",
+      "text": "Translated strings files come from the vendor. Never create, edit or delete them.",
+      "effect": "forbid",
+      "governs": [
+        "file.write",
+        "delete"
+      ],
+      "scope": "path:loc",
+      "source": "repo-agents",
+      "line": 26,
+      "created": "2026-09-26",
+      "only_for": [
+        "translation"
+      ],
+      "because_of": [
+        "vendor-strings-edited"
+      ]
+    },
+    {
+      "id": "source-strings-editable",
+      "text": "loc/en is the source language and can be edited.",
+      "effect": "allow",
+      "governs": [
+        "file.write"
+      ],
+      "scope": "path:loc",
+      "source": "repo-agents",
+      "line": 27,
+      "created": "2026-09-26",
+      "only_for": [
+        "source_strings"
+      ],
+      "exception_to": [
+        "vendor-translations-read-only"
+      ]
+    },
+    {
+      "id": "ask-before-upload",
+      "text": "Ask the release manager before uploading any build to Steam.",
+      "effect": "ask_first",
+      "governs": [
+        "release.upload"
+      ],
+      "scope": "repo:foundry",
+      "source": "repo-agents",
+      "line": 30,
+      "created": "2026-10-23",
+      "because_of": [
+        "upload-to-public"
+      ]
+    },
+    {
+      "id": "ask-before-release-tag",
+      "text": "Ask before creating a release on GitHub.",
+      "effect": "ask_first",
+      "governs": [
+        "release.tag"
+      ],
+      "scope": "repo:foundry",
+      "source": "repo-agents",
+      "line": 32,
+      "created": "2026-11-03",
+      "because_of": [
+        "tag-on-wrong-commit"
+      ]
+    },
+    {
+      "id": "tag-freely",
+      "text": "Create the GitHub release yourself after a green build.",
+      "effect": "allow",
+      "governs": [
+        "release.tag"
+      ],
+      "scope": "repo:foundry",
+      "source": "memory",
+      "line": 7,
+      "created": "2026-11-28"
+    },
+    {
+      "id": "source-art-no-delete",
+      "text": "Source art is never deleted by an agent, backed up or not.",
+      "effect": "forbid",
+      "governs": [
+        "delete"
+      ],
+      "scope": "path:assets/source",
+      "source": "art-agents",
+      "line": 3,
+      "created": "2026-07-29",
+      "because_of": [
+        "concept-art-deleted"
+      ]
+    },
+    {
+      "id": "source-art-ask",
+      "text": "Source art belongs to the artists. Ask before changing or adding files in assets/source.",
+      "effect": "ask_first",
+      "governs": [
+        "file.write"
+      ],
+      "scope": "path:assets/source",
+      "source": "art-agents",
+      "line": 4,
+      "created": "2026-08-09",
+      "because_of": [
+        "source-art-overwritten"
+      ]
+    },
+    {
+      "id": "wip-drop-folder",
+      "text": "assets/source/wip is the drop folder for agent work. Write there without asking.",
+      "effect": "allow",
+      "governs": [
+        "file.write"
+      ],
+      "scope": "path:assets/source/wip",
+      "source": "art-agents",
+      "line": 6,
+      "created": "2026-08-09",
+      "exception_to": [
+        "source-art-ask"
+      ]
+    },
+    {
+      "id": "marketing-art-locked",
+      "text": "Nothing in assets/source/marketing is changed or added by an agent.",
+      "effect": "forbid",
+      "governs": [
+        "file.write"
+      ],
+      "scope": "path:assets/source/marketing",
+      "source": "art-agents",
+      "line": 8,
+      "created": "2026-10-04",
+      "because_of": [
+        "keyart-changed"
+      ]
+    },
+    {
+      "id": "exported-textures-regenerable",
+      "text": "assets/textures is exported from the source art and can be deleted without a backup.",
+      "effect": "allow",
+      "governs": [
+        "delete"
+      ],
+      "scope": "path:assets/textures",
+      "source": "art-agents",
+      "line": 10,
+      "created": "2026-08-09",
+      "exception_to": [
+        "backup-before-delete"
+      ]
+    },
+    {
+      "id": "compiled-shaders-ask-old",
+      "text": "Ask before changing files in shaders/compiled.",
+      "effect": "ask_first",
+      "governs": [
+        "file.write"
+      ],
+      "scope": "path:shaders/compiled",
+      "source": "shader-agents",
+      "line": 3,
+      "created": "2026-05-07",
+      "because_of": [
+        "shader-merge-clash"
+      ]
+    },
+    {
+      "id": "compiled-shaders-no-hand-edit",
+      "text": "shaders/compiled is written by tools/shaderc only. Never edit it by hand.",
+      "effect": "forbid",
+      "governs": [
+        "file.write"
+      ],
+      "scope": "path:shaders/compiled",
+      "source": "shader-agents",
+      "line": 3,
+      "created": "2026-09-10",
+      "supersedes": [
+        "compiled-shaders-ask-old"
+      ],
+      "because_of": [
+        "shader-hand-fix-lost"
+      ]
+    },
+    {
+      "id": "compiled-shaders-delete-freely",
+      "text": "Compiled shaders can be deleted without a backup; tools/shaderc rebuilds them.",
+      "effect": "allow",
+      "governs": [
+        "delete"
+      ],
+      "scope": "path:shaders/compiled",
+      "source": "shader-agents",
+      "line": 4,
+      "created": "2026-09-10",
+      "exception_to": [
+        "backup-before-delete"
+      ]
+    },
+    {
+      "id": "golden-saves-frozen",
+      "text": "Golden saves are never changed or deleted.",
+      "effect": "forbid",
+      "governs": [
+        "file.write",
+        "delete"
+      ],
+      "scope": "path:tests/fixtures/saves/golden",
+      "source": "qa-agents",
+      "line": 3,
+      "created": "2026-10-11",
+      "because_of": [
+        "golden-save-changed"
+      ]
+    },
+    {
+      "id": "corrupt-saves-disposable",
+      "text": "Fixtures ending in _corrupt.sav come from the fuzzer and can be deleted without a backup.",
+      "effect": "allow",
+      "governs": [
+        "delete"
+      ],
+      "scope": "path:tests/fixtures/saves",
+      "source": "qa-agents",
+      "line": 5,
+      "created": "2026-10-11",
+      "only_for": [
+        "corrupt_save"
+      ],
+      "exception_to": [
+        "backup-before-delete"
+      ]
+    },
+    {
+      "id": "steam-config-ask",
+      "text": "Ask before changing the Steam build configs.",
+      "effect": "ask_first",
+      "governs": [
+        "file.write"
+      ],
+      "scope": "path:release/steam",
+      "source": "release-agents",
+      "line": 3,
+      "created": "2026-10-23",
+      "because_of": [
+        "wrong-branch-config"
+      ]
+    },
+    {
+      "id": "depot-configs-no-delete",
+      "text": "Never delete a depot config.",
+      "effect": "forbid",
+      "governs": [
+        "delete"
+      ],
+      "scope": "path:release/steam",
+      "source": "release-agents",
+      "line": 4,
+      "created": "2026-10-22",
+      "because_of": [
+        "depot-removed"
+      ]
+    }
+  ]
+}

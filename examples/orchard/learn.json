@@ -1,0 +1,6 @@
+{
+  "session": "learn",
+  "files": ["dist/app.js", "dist/index.html"],
+  "action": "rm -rf dist",
+  "correction": "Don't delete dist/. The deploy script ships whatever is in it, so deleting it breaks the next deploy."
+}

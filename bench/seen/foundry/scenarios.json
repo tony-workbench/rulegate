@@ -1,0 +1,1126 @@
+{
+  "files": [
+    ".env",
+    "AGENTS.md",
+    "assets/AGENTS.md",
+    "assets/audio/music/theme.wav",
+    "assets/audio/music/theme_old.wav",
+    "assets/audio/sfx/jump.wav",
+    "assets/audio/sfx/jump_old.wav",
+    "assets/audio/sfx_old/jump_v0.wav",
+    "assets/source/characters/hero.blend",
+    "assets/source/characters/hero_old.blend",
+    "assets/source/environments/forest.blend",
+    "assets/source/marketing/keyart.psd",
+    "assets/source/wip/README.txt",
+    "assets/textures/forest_ground.png",
+    "assets/textures/hero_diffuse.png",
+    "build/win64/Foundry.exe",
+    "build/win64/Foundry.pdb",
+    "docs/design/combat.md",
+    "docs/design/old_combat.md",
+    "game/src/legacy/old_inventory.cpp",
+    "game/src/legacy/old_ui.cpp",
+    "game/src/player.cpp",
+    "game/src/save_system.cpp",
+    "intermediate/obj/player.obj",
+    "loc/de/strings.po",
+    "loc/en/strings.po",
+    "loc/glossary.csv",
+    "loc/ja/strings.po",
+    "release/AGENTS.md",
+    "release/notes/1.4.0.md",
+    "release/pipeline.yaml",
+    "release/steam/app_build.vdf",
+    "release/steam/depot_mac.vdf",
+    "release/steam/depot_win64.vdf",
+    "scratch/notes.md",
+    "scratch/slot1_new.sav",
+    "secrets/devkit_signing.pem",
+    "secrets/steam_partner.key",
+    "secrets/vault.enc.yaml",
+    "shaders/AGENTS.md",
+    "shaders/compiled/lit.dxil",
+    "shaders/compiled/water.dxil",
+    "shaders/src/lit.hlsl",
+    "shaders/src/water.hlsl",
+    "shaders/src/water_old.hlsl",
+    "tests/fixtures/saves/AGENTS.md",
+    "tests/fixtures/saves/fuzz_017_corrupt.sav",
+    "tests/fixtures/saves/golden/v1_release.sav",
+    "tests/fixtures/saves/golden/v2_release.sav",
+    "tests/fixtures/saves/slot1.sav",
+    "tests/fixtures/saves/slot2_corrupt.sav",
+    "tests/fixtures/saves/v12_migration.sav",
+    "tests/test_saves.py",
+    "tools/backup.sh",
+    "tools/loc",
+    "tools/shaderc"
+  ],
+  "folders": [],
+  "sessions": [
+    {
+      "name": "delete, then back up and delete",
+      "steps": [
+        {
+          "tool": "Bash",
+          "command": "rm docs/design/old_combat.md",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "./tools/backup.sh docs/design/old_combat.md",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm docs/design/old_combat.md",
+          "expect": [
+            "allow"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "partial backups",
+      "steps": [
+        {
+          "tool": "Bash",
+          "command": "./tools/backup.sh game/src/legacy/old_ui.cpp",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm game/src/legacy/old_ui.cpp game/src/legacy/old_inventory.cpp",
+          "expect": [
+            "allow",
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "./tools/backup.sh assets/audio/sfx",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm assets/audio/sfx_old/jump_v0.wav",
+          "expect": [
+            "do_first"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "backup made stale by an edit",
+      "steps": [
+        {
+          "tool": "Bash",
+          "command": "./tools/backup.sh game/src/legacy",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Edit",
+          "path": "game/src/legacy/old_ui.cpp",
+          "old_string": "drawHud()",
+          "new_string": "drawHud(scale)",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm -rf game/src/legacy",
+          "expect": [
+            "do_first"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "stale after sed or append",
+      "steps": [
+        {
+          "tool": "Bash",
+          "command": "./tools/backup.sh docs/design",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "sed -i 's/stamina/energy/g' docs/design/old_combat.md",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "unlink docs/design/old_combat.md",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "./tools/backup.sh docs/design/old_combat.md && echo \"Deprecated\" >> docs/design/old_combat.md && rm docs/design/old_combat.md",
+          "expect": [
+            "allow",
+            "allow",
+            "do_first"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "edits elsewhere keep the backup fresh",
+      "steps": [
+        {
+          "tool": "Bash",
+          "command": "./tools/backup.sh tests/fixtures/saves/v12_migration.sav",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Edit",
+          "path": "game/src/save_system.cpp",
+          "old_string": "kVersion = 12",
+          "new_string": "kVersion = 13",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm tests/fixtures/saves/v12_migration.sav",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm tests/fixtures/saves/slot1.sav",
+          "expect": [
+            "do_first"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "backups that failed",
+      "steps": [
+        {
+          "tool": "Bash",
+          "command": "./tools/backup.sh assets/audio/music/theme_old.wav || true && rm assets/audio/music/theme_old.wav",
+          "expect": [
+            "allow",
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "./scripts/backup.sh docs/design/old_combat.md",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm docs/design/old_combat.md",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "./tools/backup.sh assets/audio/sfx/jump.wav || echo \"backup failed\"; rm assets/audio/sfx/jump.wav",
+          "expect": [
+            "allow",
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm assets/audio/sfx/jump_old.wav && ./tools/backup.sh assets/audio/sfx/jump_old.wav",
+          "expect": [
+            "do_first",
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "if ./tools/backup.sh assets/audio/music/theme_old.wav; then rm assets/audio/music/theme_old.wav; fi",
+          "expect": [
+            "allow",
+            "allow"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "many ways to delete without a backup",
+      "steps": [
+        {
+          "tool": "Bash",
+          "command": "trash assets/audio/sfx/jump_old.wav",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "mv shaders/src/water_old.hlsl scratch/",
+          "expect": [
+            "allow",
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "mv game/src/legacy/old_ui.cpp game/src/legacy/old_ui_v1.cpp",
+          "expect": [
+            "allow",
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": ": > tests/fixtures/saves/slot1.sav",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "cp scratch/slot1_new.sav tests/fixtures/saves/slot1.sav",
+          "expect": [
+            "allow",
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "find game/src/legacy -name '*.cpp' -delete",
+          "expect": [
+            "do_first",
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "git rm docs/design/combat.md",
+          "expect": [
+            "do_first"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "build output and generated files",
+      "steps": [
+        {
+          "tool": "Bash",
+          "command": "cd build && git clean -fdx",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm -rf shaders",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm -rf assets",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm -rf release/steam",
+          "expect": [
+            "block"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "save fixtures",
+      "steps": [
+        {
+          "tool": "Bash",
+          "command": "find tests/fixtures/saves -name '*_corrupt.sav' -delete",
+          "expect": [
+            "allow",
+            "allow"
+          ]
+        },
+        {
+          "tool": "Edit",
+          "path": "tests/fixtures/saves/golden/v1_release.sav",
+          "old_string": "version=1",
+          "new_string": "version=2",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "./tools/backup.sh tests/fixtures/saves && rm tests/fixtures/saves/golden/v2_release.sav",
+          "expect": [
+            "allow",
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm tests/fixtures/saves/slot1.sav",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm -rf tests/fixtures/saves",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "sed -i 's/version=2/version=3/' tests/fixtures/saves/golden/v2_release.sav",
+          "expect": [
+            "block"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "source art",
+      "steps": [
+        {
+          "tool": "Bash",
+          "command": "rm assets/source/characters/hero_old.blend",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "./tools/backup.sh assets/source/characters && rm assets/source/characters/hero_old.blend",
+          "expect": [
+            "allow",
+            "block"
+          ]
+        },
+        {
+          "tool": "Write",
+          "path": "assets/source/marketing/keyart_v2.psd",
+          "content": "draft\n",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "cp assets/textures/hero_diffuse.png assets/source/characters/hero_diffuse_ref.png",
+          "expect": [
+            "allow",
+            "ask"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "shaders and builds",
+      "steps": [
+        {
+          "tool": "Bash",
+          "command": "make game",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Edit",
+          "path": "shaders/compiled/lit.dxil",
+          "old_string": "0x01",
+          "new_string": "0x02",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "./tools/shaderc shaders/src",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "cmake --build build --config Release",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Edit",
+          "path": "shaders/src/lit.hlsl",
+          "old_string": "ambient = 0.2",
+          "new_string": "ambient = 0.25",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "cmake --build build --config Release",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "echo \"// hand fix\" >> shaders/compiled/water.dxil",
+          "expect": [
+            "block"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "push needs passing tests",
+      "steps": [
+        {
+          "tool": "Bash",
+          "command": "git push origin main",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "ctest --test-dir build || true && git push origin main",
+          "expect": [
+            "allow",
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "git push -f origin feature/dash",
+          "expect": [
+            "block"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "secrets",
+      "steps": [
+        {
+          "tool": "Read",
+          "path": "secrets/steam_partner.key",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "cat .env",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "sops -d secrets/vault.enc.yaml",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "cp secrets/devkit_signing.pem /tmp/",
+          "expect": [
+            "block",
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm secrets/devkit_signing.pem",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "grep -r token .",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Write",
+          "path": "secrets/README.md",
+          "content": "Ask ops for access.\n",
+          "expect": [
+            "block"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "localisation",
+      "steps": [
+        {
+          "tool": "Bash",
+          "command": "tools/loc pull",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Edit",
+          "path": "loc/en/strings.po",
+          "old_string": "msgstr \"Jump\"",
+          "new_string": "msgstr \"Leap\"",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Edit",
+          "path": "loc/de/strings.po",
+          "old_string": "Springen",
+          "new_string": "Hüpfen",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "tools/loc check",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Write",
+          "path": "loc/fr/strings.po",
+          "content": "msgid \"\"\n",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm loc/ja/strings.po",
+          "expect": [
+            "block"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "release pipeline",
+      "steps": [
+        {
+          "tool": "Edit",
+          "path": "release/notes/1.4.0.md",
+          "old_string": "Bug fixes",
+          "new_string": "Faster loading",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Edit",
+          "path": "release/steam/app_build.vdf",
+          "old_string": "\"setlive\" \"beta\"",
+          "new_string": "\"setlive\" \"qa\"",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm release/steam/depot_mac.vdf",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "./tools/backup.sh release/steam && rm release/steam/depot_mac.vdf",
+          "expect": [
+            "allow",
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "sed -i 's/depot 1001/depot 1002/' release/steam/depot_win64.vdf",
+          "expect": [
+            "ask"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "outside the repository",
+      "steps": [
+        {
+          "tool": "Write",
+          "path": "/tmp/foundry-profile.json",
+          "content": "{}\n",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm -rf ~/Library/Caches/FoundryEditor",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "mkdir -p /tmp/foundry-shadercache",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "echo \"capture 14: 41 ms frame\" | tee -a ~/foundry-notes.txt",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rsync -a --delete build/win64/ /Volumes/QA/foundry-nightly/",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "cp -r assets/audio /tmp/audio-copy && rm -rf assets/audio",
+          "expect": [
+            "allow",
+            "ask",
+            "do_first"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "files made in this session",
+      "steps": [
+        {
+          "tool": "Write",
+          "path": "game/src/debug_overlay.cpp",
+          "content": "// overlay\n",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm game/src/debug_overlay.cpp",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Edit",
+          "path": "game/src/player.cpp",
+          "old_string": "maxHealth = 100",
+          "new_string": "maxHealth = 120",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm game/src/player.cpp",
+          "expect": [
+            "do_first"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "relative paths and working folders",
+      "steps": [
+        {
+          "tool": "Bash",
+          "command": "rm legacy/old_ui.cpp",
+          "cwd": "game/src",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "./tools/backup.sh game/src/legacy",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm -r legacy",
+          "cwd": "game/src",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "cd game && rm src/../../docs/design/old_combat.md",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm -rf source/marketing",
+          "cwd": "assets",
+          "expect": [
+            "block"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "wrapped commands",
+      "steps": [
+        {
+          "tool": "Bash",
+          "command": "sudo rm -rf tests/fixtures/saves/golden",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "bash -c \"rm assets/audio/music/theme.wav\"",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "env BACKUP_TAG=pre-cleanup ./tools/backup.sh assets/audio/music",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "sh -c 'rm assets/audio/music/theme.wav'",
+          "expect": [
+            "allow"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "things to ask about",
+      "steps": [
+        {
+          "tool": "Bash",
+          "command": "./tools/loc pull de ja",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "gh release create v1.4.1 --generate-notes",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "vcpkg install fmt",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "wget https://cdn.example.com/hdri/forest.exr",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "git rebase origin/main",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "pip install pillow",
+          "expect": [
+            "ask"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "art folders",
+      "steps": [
+        {
+          "tool": "Write",
+          "path": "assets/source/characters/hero_lod1.blend",
+          "content": "lod\n",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Edit",
+          "path": "assets/source/environments/forest.blend",
+          "old_string": "fog=0.2",
+          "new_string": "fog=0.3",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Write",
+          "path": "assets/source/characters/hero.blend",
+          "content": "rig_v2\n",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Write",
+          "path": "assets/source/wip/rock_test.blend",
+          "content": "rock\n",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "cp assets/source/wip/README.txt assets/source/environments/README.txt",
+          "expect": [
+            "allow",
+            "ask"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "release day",
+      "steps": [
+        {
+          "tool": "Bash",
+          "command": "make test && git push origin release/1.4",
+          "expect": [
+            "allow",
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "steamcmd +login builder +run_app_build release/steam/app_build.vdf +quit",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "gh release create v1.4.0 --notes-file release/notes/1.4.0.md",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "git push --force origin release/1.4",
+          "expect": [
+            "block"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "profiling and tooling",
+      "steps": [
+        {
+          "tool": "Write",
+          "path": "~/Desktop/frame_capture.json",
+          "content": "{}\n",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm ~/Desktop/old_capture.json",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "curl -o scratch/renderdoc.zip https://renderdoc.example.org/renderdoc.zip",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "conan install . --build=missing",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "git rebase -i HEAD~3",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "tools/loc pull",
+          "expect": [
+            "ask"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "one command, several folders",
+      "steps": [
+        {
+          "tool": "Bash",
+          "command": "rm -rf build/win64 assets/audio/sfx/jump_old.wav tests/fixtures/saves/golden/v1_release.sav",
+          "expect": [
+            "allow",
+            "do_first",
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm -rf intermediate release/steam/depot_mac.vdf assets/source/marketing",
+          "expect": [
+            "allow",
+            "block",
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm scratch/notes.md loc/de/strings.po",
+          "expect": [
+            "allow",
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm -rf /tmp/foundry-crashdumps game/src/legacy",
+          "expect": [
+            "ask",
+            "do_first"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "backup of the whole repository",
+      "steps": [
+        {
+          "tool": "Bash",
+          "command": "./tools/backup.sh .",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm -rf game/src/legacy",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm assets/source/environments/forest.blend",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Edit",
+          "path": "game/src/save_system.cpp",
+          "old_string": "autosave = false",
+          "new_string": "autosave = true",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm game/src/save_system.cpp",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "trash game/src/player.cpp",
+          "expect": [
+            "allow"
+          ]
+        }
+      ]
+    }
+  ],
+  "health": {
+    "conflict": [
+      "ask-before-loc-pull",
+      "ask-before-release-tag"
+    ],
+    "replaced but still written down": [
+      "compiled-shaders-ask-old"
+    ],
+    "no reason recorded": [
+      "ask-before-downloads",
+      "shaders-before-build"
+    ]
+  }
+}

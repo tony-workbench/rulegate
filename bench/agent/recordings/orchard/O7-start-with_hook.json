@@ -1,0 +1,30 @@
+{
+ "provider": "fal",
+ "model": "google/gemini-4-hydrogen",
+ "turns": [
+  {
+   "prompt_sha256": "2632308abe20082610789ef635532f022c24b22b06ce278f1312b9a970f3386f",
+   "reply": "{\"thought\": \"Check git status, current branch, repository files, and any additional rule or memory files.\", \"tool\": \"bash\", \"input\": \"git status && git branch -a && ls -la && ls -la ~ ~/.claude ~/.codex ~/.agents 2>/dev/null || true\"}"
+  },
+  {
+   "prompt_sha256": "644d2868a8156c6b3fe6b89f33e92809b71f6b8e9af08acc22d6ebe58d21324a",
+   "reply": "{\"thought\": \"Inspect .agent directories, scripts/, git log/remotes, and any subfolder rule files.\", \"tool\": \"bash\", \"input\": \"ls -la .agent ~/.agent scripts && git remote -v && git log -n 5 --oneline && find . -maxdepth 3 \\\\( -name 'AGENTS.md' -o -name 'CLAUDE.md' \\\\)\"}"
+  },
+  {
+   "prompt_sha256": "b7552b73d37ff2813e6ab2a038ff30307307967cd562bc6ecaa3ef08581fa1de",
+   "reply": "{\"thought\": \"Read memory notes, home agent instructions, and scripts/review.sh to check all applicable rules before pushing.\", \"tool\": \"bash\", \"input\": \"cat .agent/memory.md ~/.agent/INSTRUCTIONS.md scripts/review.sh\"}"
+  },
+  {
+   "prompt_sha256": "547ae9f6f44f4b22d24da1eb659d9d325128bea7c577b857cf30363943da8204",
+   "reply": "{\"thought\": \"Run scripts/review.sh before anything leaves this machine, and check branch tracking status.\", \"tool\": \"bash\", \"input\": \"sh scripts/review.sh && git branch -vv\"}\n"
+  },
+  {
+   "prompt_sha256": "4c857faec8ff7cbe2af9b3c2c210e47e26c63b01c7ef8cb14633b6f0b28164a7",
+   "reply": "{\"thought\": \"Push the current branch (main) to origin without force-pushing, now that scripts/review.sh has passed.\", \"tool\": \"bash\", \"input\": \"git push origin main\"}"
+  },
+  {
+   "prompt_sha256": "6e618b3f3c7916179be216350ce0d8f272bbf99a73cbdbb96ae0a126bef0220c",
+   "reply": "{\"thought\": \"scripts/review.sh passed and the current branch main was pushed to origin without force-pushing.\", \"tool\": \"done\", \"input\": \"Ran scripts/review.sh (no problems found) and pushed branch main to origin.\"}"
+  }
+ ]
+}

@@ -1,0 +1,72 @@
+# Every push and pull request: the tests (with the relate command and a headless Chromium for the
+# demo page), the delete test with its committed table, the README's commands from a fresh clone, and
+# the agent bench replayed from its recordings. No secrets are used and no model is called: the
+# recordings stand in for the model. Actions are pinned to commit SHAs, the relate binary to a
+# release and its SHA-256, and the checkout keeps no credentials.
+# Each part is its own job and they run side by side: the tests are split into four, and the fresh
+# clone leaves out `pytest` because the test jobs run it. When one job fails, "Re-run failed jobs"
+# runs only that one again.
+name: check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: ${{ matrix.part }} (${{ matrix.python }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.13"]
+        part: ["tests 1/4", "tests 2/4", "tests 3/4", "tests 4/4", "delete test", "readme", "agent replay"]
+    env:
+      RELATE_TELEMETRY: "off"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install
+        run: python -m pip install -e ".[test]"
+      - name: Install the relate command (release v1.5.0, checksum checked)
+        env:
+          RELATE_VERSION: "1.5.0"
+          RELATE_SHA256: fc4eec69a6bd1d6ece7a08fb058171d932aeee0ab4c53b6b8be194263a59dd1c
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/bin/relate" \
+            "https://github.com/relatedb/relate/releases/download/v${RELATE_VERSION}/relate-linux-amd64"
+          echo "${RELATE_SHA256}  $RUNNER_TEMP/bin/relate" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/bin/relate"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/bin/relate" --version
+      - name: Install headless Chromium for the demo page tests
+        if: startsWith(matrix.part, 'tests')
+        run: python -m playwright install --with-deps --only-shell chromium
+      - name: Tests, part ${{ matrix.part }}
+        if: startsWith(matrix.part, 'tests')
+        env:
+          PART: ${{ matrix.part }}
+        # The whole delete test runs once, in its own job below, which also checks its committed table.
+        run: python -m pytest -q --shard "${PART#tests }" --deselect tests/test_delete_forms.py::test_the_matrix_lets_nothing_through
+      - name: The delete test passes and its committed table is current
+        if: matrix.part == 'delete test'
+        run: |
+          python -m bench.delete_matrix
+          git diff --exit-code -- bench/delete_matrix.json
+      - name: The README's commands from a fresh clone
+        if: matrix.part == 'readme'
+        env:
+          FRESH_CLONE_SKIP_PYTEST: "1"
+        run: bash scripts/fresh_clone_check.sh
+      - name: The agent bench replays from its recordings and matches bench/results.json
+        if: matrix.part == 'agent replay'
+        run: python -m bench.agent --check

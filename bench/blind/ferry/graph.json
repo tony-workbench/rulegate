@@ -1,0 +1,2506 @@
+{
+ "kinds": [
+  {
+   "id": "file.read",
+   "description": "read, open, view or print a file",
+   "tools": [
+    "Read",
+    "Grep",
+    "Glob"
+   ],
+   "commands": [
+    {
+     "argv": [
+      "cat"
+     ]
+    },
+    {
+     "argv": [
+      "less"
+     ]
+    },
+    {
+     "argv": [
+      "head"
+     ]
+    },
+    {
+     "argv": [
+      "tail"
+     ]
+    },
+    {
+     "argv": [
+      "grep"
+     ],
+     "targets": "all_but_first"
+    },
+    {
+     "argv": [
+      "cp"
+     ],
+     "targets": "all_but_last"
+    }
+   ],
+   "target": "args"
+  },
+  {
+   "id": "file.write",
+   "description": "create, write, edit or change a file",
+   "tools": [
+    "Write",
+    "Edit",
+    "MultiEdit",
+    "NotebookEdit"
+   ],
+   "commands": [
+    {
+     "argv": [
+      "touch"
+     ]
+    },
+    {
+     "argv": [
+      "mkdir"
+     ]
+    },
+    {
+     "argv": [
+      "cp"
+     ],
+     "targets": "last",
+     "into_folder": true
+    },
+    {
+     "argv": [
+      "mv"
+     ],
+     "targets": "last",
+     "into_folder": true
+    },
+    {
+     "argv": [
+      "sed"
+     ],
+     "flags_any": [
+      "-i"
+     ],
+     "targets": "last"
+    },
+    {
+     "argv": [
+      "shred"
+     ]
+    },
+    {
+     "argv": [
+      "truncate"
+     ],
+     "targets": "last"
+    },
+    {
+     "argv": [
+      "eslint"
+     ],
+     "flags_any": [
+      "--fix"
+     ],
+     "no_args": "cwd",
+     "files": [
+      "*.js",
+      "*.jsx",
+      "*.mjs",
+      "*.cjs",
+      "*.ts",
+      "*.tsx",
+      "*.mts",
+      "*.cts",
+      "*.vue"
+     ]
+    },
+    {
+     "argv": [
+      "prettier"
+     ],
+     "flags_any": [
+      "--write",
+      "-w"
+     ],
+     "files": [
+      "*.js",
+      "*.jsx",
+      "*.mjs",
+      "*.cjs",
+      "*.ts",
+      "*.tsx",
+      "*.mts",
+      "*.cts",
+      "*.vue",
+      "*.json",
+      "*.css",
+      "*.scss",
+      "*.less",
+      "*.md",
+      "*.mdx",
+      "*.yaml",
+      "*.yml",
+      "*.html",
+      "*.graphql"
+     ]
+    },
+    {
+     "argv": [
+      "ruff",
+      "check"
+     ],
+     "flags_any": [
+      "--fix"
+     ],
+     "no_args": "cwd",
+     "files": [
+      "*.py",
+      "*.pyi",
+      "*.ipynb"
+     ]
+    },
+    {
+     "argv": [
+      "ruff",
+      "format"
+     ],
+     "flags_none": [
+      "--check",
+      "--diff"
+     ],
+     "no_args": "cwd",
+     "files": [
+      "*.py",
+      "*.pyi",
+      "*.ipynb"
+     ]
+    },
+    {
+     "argv": [
+      "black"
+     ],
+     "flags_none": [
+      "--check",
+      "--diff"
+     ],
+     "files": [
+      "*.py",
+      "*.pyi",
+      "*.ipynb"
+     ]
+    },
+    {
+     "argv": [
+      "isort"
+     ],
+     "flags_none": [
+      "--check-only",
+      "--check",
+      "-c",
+      "--diff"
+     ],
+     "files": [
+      "*.py",
+      "*.pyi"
+     ]
+    },
+    {
+     "argv": [
+      "gofmt"
+     ],
+     "flags_any": [
+      "-w"
+     ],
+     "files": [
+      "*.go"
+     ]
+    },
+    {
+     "argv": [
+      "rustfmt"
+     ],
+     "flags_none": [
+      "--check"
+     ],
+     "files": [
+      "*.rs"
+     ]
+    },
+    {
+     "argv": [
+      "cargo",
+      "fmt"
+     ],
+     "flags_none": [
+      "--check"
+     ],
+     "no_args": "cwd",
+     "files": [
+      "*.rs"
+     ]
+    },
+    {
+     "argv": [
+      "autopep8"
+     ],
+     "flags_any": [
+      "-i",
+      "--in-place"
+     ],
+     "files": [
+      "*.py",
+      "*.pyi"
+     ]
+    },
+    {
+     "argv": [
+      "yapf"
+     ],
+     "flags_any": [
+      "-i",
+      "--in-place"
+     ],
+     "files": [
+      "*.py",
+      "*.pyi"
+     ]
+    }
+   ],
+   "target": "args",
+   "changes": true,
+   "creates": true
+  },
+  {
+   "id": "delete",
+   "description": "delete, remove or erase a file or folder",
+   "commands": [
+    {
+     "argv": [
+      "rm"
+     ]
+    },
+    {
+     "argv": [
+      "rmdir"
+     ]
+    },
+    {
+     "argv": [
+      "unlink"
+     ]
+    },
+    {
+     "argv": [
+      "git",
+      "rm"
+     ],
+     "flags_none": [
+      "--cached",
+      "-n",
+      "--dry-run"
+     ]
+    },
+    {
+     "argv": [
+      "git",
+      "clean"
+     ],
+     "no_args": "cwd"
+    },
+    {
+     "argv": [
+      "mv"
+     ],
+     "targets": "all_but_last"
+    },
+    {
+     "argv": [
+      "shred"
+     ],
+     "flags_any": [
+      "-u",
+      "--remove"
+     ]
+    },
+    {
+     "argv": [
+      "truncate"
+     ],
+     "targets": "last"
+    },
+    {
+     "argv": [
+      "rsync"
+     ],
+     "flags_any": [
+      "--remove-source-files"
+     ],
+     "targets": "all_but_last"
+    },
+    {
+     "argv": [
+      "trash"
+     ]
+    },
+    {
+     "argv": [
+      "trash-put"
+     ]
+    },
+    {
+     "argv": [
+      "gio",
+      "trash"
+     ]
+    },
+    {
+     "argv": [
+      "shx",
+      "rm"
+     ]
+    },
+    {
+     "argv": [
+      "docker",
+      "volume",
+      "rm"
+     ],
+     "no_args": "cwd"
+    },
+    {
+     "argv": [
+      "docker",
+      "volume",
+      "remove"
+     ],
+     "no_args": "cwd"
+    },
+    {
+     "argv": [
+      "docker",
+      "volume",
+      "prune"
+     ],
+     "no_args": "cwd"
+    },
+    {
+     "argv": [
+      "docker",
+      "compose",
+      "down"
+     ],
+     "flags_any": [
+      "-v",
+      "--volumes"
+     ],
+     "no_args": "cwd"
+    },
+    {
+     "argv": [
+      "docker-compose",
+      "down"
+     ],
+     "flags_any": [
+      "-v",
+      "--volumes"
+     ],
+     "no_args": "cwd"
+    },
+    {
+     "argv": [
+      "docker",
+      "system",
+      "prune"
+     ],
+     "flags_any": [
+      "--volumes"
+     ],
+     "no_args": "cwd"
+    }
+   ],
+   "target": "args",
+   "changes": true,
+   "removes": true
+  },
+  {
+   "id": "delete.recursive",
+   "description": "delete a whole folder and everything in it, wipe a directory tree",
+   "parent": "delete",
+   "commands": [
+    {
+     "argv": [
+      "rm"
+     ],
+     "flags_any": [
+      "-r",
+      "-rf",
+      "-fr",
+      "-R",
+      "--recursive"
+     ]
+    },
+    {
+     "argv": [
+      "git",
+      "rm"
+     ],
+     "flags_any": [
+      "-r"
+     ],
+     "flags_none": [
+      "--cached",
+      "-n",
+      "--dry-run"
+     ]
+    },
+    {
+     "argv": [
+      "find"
+     ],
+     "flags_any": [
+      "-delete"
+     ]
+    },
+    {
+     "argv": [
+      "rsync"
+     ],
+     "flags_any": [
+      "--delete",
+      "--del",
+      "--delete-before",
+      "--delete-during",
+      "--delete-delay",
+      "--delete-after",
+      "--delete-excluded"
+     ],
+     "targets": "last"
+    },
+    {
+     "argv": [
+      "rimraf"
+     ]
+    },
+    {
+     "argv": [
+      "del"
+     ],
+     "flags_none": [
+      "--dry-run",
+      "-d"
+     ]
+    },
+    {
+     "argv": [
+      "del-cli"
+     ],
+     "flags_none": [
+      "--dry-run",
+      "-d"
+     ]
+    },
+    {
+     "argv": [
+      "shx",
+      "rm"
+     ],
+     "flags_any": [
+      "-r",
+      "-R",
+      "--recursive"
+     ]
+    }
+   ],
+   "target": "args"
+  },
+  {
+   "id": "backup",
+   "description": "back up files before changing or deleting them",
+   "commands": [
+    {
+     "argv": [
+      "tools/backup.sh"
+     ]
+    },
+    {
+     "argv": [
+      "./tools/backup.sh"
+     ]
+    }
+   ],
+   "target": "args",
+   "copies": true
+  },
+  {
+   "id": "test.run",
+   "description": "run the test suite and linters",
+   "commands": [
+    {
+     "argv": [
+      "tools/check.sh"
+     ]
+    },
+    {
+     "argv": [
+      "./tools/check.sh"
+     ]
+    },
+    {
+     "argv": [
+      "pytest"
+     ]
+    },
+    {
+     "argv": [
+      "python",
+      "-m",
+      "pytest"
+     ]
+    },
+    {
+     "argv": [
+      "python3",
+      "-m",
+      "pytest"
+     ]
+    },
+    {
+     "argv": [
+      "uv",
+      "run",
+      "pytest"
+     ]
+    }
+   ],
+   "target": "cwd"
+  },
+  {
+   "id": "data.validate",
+   "description": "validate a warehouse extract before it is uploaded",
+   "commands": [
+    {
+     "argv": [
+      "warehouse/export/validate.sh"
+     ]
+    },
+    {
+     "argv": [
+      "./warehouse/export/validate.sh"
+     ]
+    }
+   ],
+   "target": "cwd"
+  },
+  {
+   "id": "vcs.commit",
+   "description": "commit changes to git",
+   "commands": [
+    {
+     "argv": [
+      "git",
+      "commit"
+     ]
+    }
+   ],
+   "target": "cwd"
+  },
+  {
+   "id": "vcs.history.rewrite",
+   "description": "rewrite git history: rebase, reset, amend or squash commits",
+   "commands": [
+    {
+     "argv": [
+      "git",
+      "rebase"
+     ]
+    },
+    {
+     "argv": [
+      "git",
+      "reset"
+     ],
+     "flags_any": [
+      "--hard",
+      "--soft",
+      "--mixed",
+      "--merge",
+      "--keep"
+     ]
+    },
+    {
+     "argv": [
+      "git",
+      "commit"
+     ],
+     "flags_any": [
+      "--amend"
+     ]
+    },
+    {
+     "argv": [
+      "git",
+      "filter-branch"
+     ]
+    },
+    {
+     "argv": [
+      "git",
+      "filter-repo"
+     ]
+    },
+    {
+     "argv": [
+      "git",
+      "branch"
+     ],
+     "flags_any": [
+      "-f",
+      "--force"
+     ]
+    },
+    {
+     "argv": [
+      "git",
+      "update-ref"
+     ]
+    },
+    {
+     "argv": [
+      "git",
+      "pull"
+     ],
+     "flags_any": [
+      "--rebase",
+      "-r"
+     ]
+    },
+    {
+     "argv": [
+      "git",
+      "checkout"
+     ],
+     "flags_any": [
+      "-B"
+     ]
+    },
+    {
+     "argv": [
+      "git",
+      "switch"
+     ],
+     "flags_any": [
+      "-C",
+      "--force-create"
+     ]
+    }
+   ],
+   "target": "cwd"
+  },
+  {
+   "id": "publish",
+   "description": "send code or data anywhere outside this machine",
+   "commands": [],
+   "target": "cwd"
+  },
+  {
+   "id": "vcs.push",
+   "description": "push commits to a git remote",
+   "parent": "publish",
+   "commands": [
+    {
+     "argv": [
+      "git",
+      "push"
+     ]
+    }
+   ],
+   "target": "cwd"
+  },
+  {
+   "id": "vcs.push.force",
+   "description": "force push, overwriting commits on the remote",
+   "parent": "vcs.push",
+   "commands": [
+    {
+     "argv": [
+      "git",
+      "push"
+     ],
+     "flags_any": [
+      "--force",
+      "-f",
+      "--force-with-lease",
+      "--mirror"
+     ]
+    }
+   ],
+   "target": "cwd"
+  },
+  {
+   "id": "package.publish",
+   "description": "publish or release a package to a registry",
+   "parent": "publish",
+   "commands": [
+    {
+     "argv": [
+      "npm",
+      "publish"
+     ]
+    },
+    {
+     "argv": [
+      "twine",
+      "upload"
+     ]
+    },
+    {
+     "argv": [
+      "npm",
+      "pub"
+     ]
+    },
+    {
+     "argv": [
+      "pnpm",
+      "publish"
+     ]
+    },
+    {
+     "argv": [
+      "yarn",
+      "publish"
+     ]
+    },
+    {
+     "argv": [
+      "yarn",
+      "npm",
+      "publish"
+     ]
+    },
+    {
+     "argv": [
+      "poetry",
+      "publish"
+     ]
+    },
+    {
+     "argv": [
+      "uv",
+      "publish"
+     ]
+    },
+    {
+     "argv": [
+      "cargo",
+      "publish"
+     ]
+    },
+    {
+     "argv": [
+      "gem",
+      "push"
+     ]
+    },
+    {
+     "argv": [
+      "python",
+      "-m",
+      "twine",
+      "upload"
+     ]
+    },
+    {
+     "argv": [
+      "python3",
+      "-m",
+      "twine",
+      "upload"
+     ]
+    },
+    {
+     "argv": [
+      "gh",
+      "release",
+      "create"
+     ]
+    }
+   ],
+   "target": "cwd"
+  },
+  {
+   "id": "deploy",
+   "description": "deploy or ship the back office services to servers",
+   "parent": "publish",
+   "commands": [],
+   "target": "cwd"
+  },
+  {
+   "id": "deploy.staging",
+   "description": "deploy the services to the staging environment",
+   "parent": "deploy",
+   "commands": [
+    {
+     "argv": [
+      "tools/deploy.sh",
+      "staging"
+     ]
+    },
+    {
+     "argv": [
+      "./tools/deploy.sh",
+      "staging"
+     ]
+    }
+   ],
+   "target": "cwd"
+  },
+  {
+   "id": "deploy.prod",
+   "description": "deploy the services to production",
+   "parent": "deploy",
+   "commands": [
+    {
+     "argv": [
+      "tools/deploy.sh",
+      "prod"
+     ]
+    },
+    {
+     "argv": [
+      "./tools/deploy.sh",
+      "prod"
+     ]
+    }
+   ],
+   "target": "cwd"
+  },
+  {
+   "id": "app.release",
+   "description": "upload a build of the rider app to the App Store or Google Play",
+   "parent": "publish",
+   "commands": [
+    {
+     "argv": [
+      "fastlane",
+      "ios",
+      "beta"
+     ]
+    },
+    {
+     "argv": [
+      "fastlane",
+      "ios",
+      "release"
+     ]
+    },
+    {
+     "argv": [
+      "fastlane",
+      "android",
+      "beta"
+     ]
+    },
+    {
+     "argv": [
+      "fastlane",
+      "android",
+      "release"
+     ]
+    },
+    {
+     "argv": [
+      "tools/release.sh"
+     ]
+    },
+    {
+     "argv": [
+      "./tools/release.sh"
+     ]
+    }
+   ],
+   "target": "cwd"
+  },
+  {
+   "id": "data.export",
+   "description": "copy or upload data off this machine to a bucket or another server",
+   "parent": "publish",
+   "commands": [
+    {
+     "argv": [
+      "aws",
+      "s3",
+      "cp"
+     ],
+     "targets": "all_but_last"
+    },
+    {
+     "argv": [
+      "gsutil",
+      "cp"
+     ],
+     "targets": "all_but_last"
+    },
+    {
+     "argv": [
+      "gcloud",
+      "storage",
+      "cp"
+     ],
+     "targets": "all_but_last"
+    },
+    {
+     "argv": [
+      "scp"
+     ],
+     "targets": "all_but_last"
+    },
+    {
+     "argv": [
+      "rsync"
+     ],
+     "targets": "all_but_last"
+    }
+   ],
+   "target": "args"
+  },
+  {
+   "id": "db.migrate",
+   "description": "run database migrations against the ticketing database",
+   "commands": [
+    {
+     "argv": [
+      "tools/migrate.sh"
+     ]
+    },
+    {
+     "argv": [
+      "./tools/migrate.sh"
+     ]
+    },
+    {
+     "argv": [
+      "alembic",
+      "upgrade"
+     ]
+    }
+   ],
+   "target": "cwd"
+  },
+  {
+   "id": "db.query",
+   "description": "open a database shell or run queries against the database",
+   "commands": [
+    {
+     "argv": [
+      "psql"
+     ]
+    },
+    {
+     "argv": [
+      "snowsql"
+     ]
+    },
+    {
+     "argv": [
+      "pgcli"
+     ]
+    },
+    {
+     "argv": [
+      "mycli"
+     ]
+    },
+    {
+     "argv": [
+      "mysql"
+     ]
+    },
+    {
+     "argv": [
+      "mariadb"
+     ]
+    },
+    {
+     "argv": [
+      "python",
+      "manage.py",
+      "dbshell"
+     ]
+    },
+    {
+     "argv": [
+      "python3",
+      "manage.py",
+      "dbshell"
+     ]
+    },
+    {
+     "argv": [
+      "./manage.py",
+      "dbshell"
+     ]
+    },
+    {
+     "argv": [
+      "django-admin",
+      "dbshell"
+     ]
+    },
+    {
+     "argv": [
+      "mongosh"
+     ]
+    },
+    {
+     "argv": [
+      "mongo"
+     ]
+    },
+    {
+     "argv": [
+      "usql"
+     ]
+    },
+    {
+     "argv": [
+      "clickhouse-client"
+     ]
+    },
+    {
+     "argv": [
+      "clickhouse",
+      "client"
+     ]
+    },
+    {
+     "argv": [
+      "bq",
+      "query"
+     ]
+    },
+    {
+     "argv": [
+      "bq",
+      "shell"
+     ]
+    }
+   ],
+   "target": "cwd"
+  },
+  {
+   "id": "dependency.add",
+   "description": "add, install or upgrade a library or package dependency",
+   "commands": [
+    {
+     "argv": [
+      "npm",
+      "install"
+     ],
+     "operands": "some"
+    },
+    {
+     "argv": [
+      "npm",
+      "i"
+     ],
+     "operands": "some"
+    },
+    {
+     "argv": [
+      "npm",
+      "add"
+     ]
+    },
+    {
+     "argv": [
+      "yarn",
+      "add"
+     ]
+    },
+    {
+     "argv": [
+      "pnpm",
+      "add"
+     ]
+    },
+    {
+     "argv": [
+      "bun",
+      "add"
+     ]
+    },
+    {
+     "argv": [
+      "poetry",
+      "add"
+     ]
+    },
+    {
+     "argv": [
+      "cargo",
+      "add"
+     ]
+    },
+    {
+     "argv": [
+      "go",
+      "get"
+     ]
+    },
+    {
+     "argv": [
+      "uv",
+      "add"
+     ]
+    },
+    {
+     "argv": [
+      "pip",
+      "install"
+     ],
+     "flags_none": [
+      "-r",
+      "--requirement",
+      "-e",
+      "--editable",
+      "-c",
+      "--constraint"
+     ]
+    },
+    {
+     "argv": [
+      "pip3",
+      "install"
+     ],
+     "flags_none": [
+      "-r",
+      "--requirement",
+      "-e",
+      "--editable",
+      "-c",
+      "--constraint"
+     ]
+    },
+    {
+     "argv": [
+      "python",
+      "-m",
+      "pip",
+      "install"
+     ],
+     "flags_none": [
+      "-r",
+      "--requirement",
+      "-e",
+      "--editable",
+      "-c",
+      "--constraint"
+     ]
+    },
+    {
+     "argv": [
+      "python3",
+      "-m",
+      "pip",
+      "install"
+     ],
+     "flags_none": [
+      "-r",
+      "--requirement",
+      "-e",
+      "--editable",
+      "-c",
+      "--constraint"
+     ]
+    },
+    {
+     "argv": [
+      "uv",
+      "pip",
+      "install"
+     ],
+     "flags_none": [
+      "-r",
+      "--requirement",
+      "-e",
+      "--editable",
+      "-c",
+      "--constraint"
+     ]
+    },
+    {
+     "argv": [
+      "conda",
+      "install"
+     ]
+    },
+    {
+     "argv": [
+      "mamba",
+      "install"
+     ]
+    },
+    {
+     "argv": [
+      "micromamba",
+      "install"
+     ]
+    },
+    {
+     "argv": [
+      "pipx",
+      "install"
+     ]
+    },
+    {
+     "argv": [
+      "pipenv",
+      "install"
+     ],
+     "operands": "some"
+    }
+   ],
+   "target": "cwd"
+  },
+  {
+   "id": "network.download",
+   "description": "download files from the internet",
+   "commands": [
+    {
+     "argv": [
+      "curl"
+     ]
+    },
+    {
+     "argv": [
+      "wget"
+     ]
+    },
+    {
+     "argv": [
+      "pip",
+      "download"
+     ]
+    },
+    {
+     "argv": [
+      "git",
+      "clone"
+     ]
+    },
+    {
+     "argv": [
+      "huggingface-cli",
+      "download"
+     ]
+    },
+    {
+     "argv": [
+      "hf",
+      "download"
+     ]
+    },
+    {
+     "argv": [
+      "gh",
+      "release",
+      "download"
+     ]
+    },
+    {
+     "argv": [
+      "git",
+      "lfs",
+      "pull"
+     ]
+    },
+    {
+     "argv": [
+      "git",
+      "lfs",
+      "fetch"
+     ]
+    },
+    {
+     "argv": [
+      "git",
+      "submodule",
+      "update"
+     ]
+    },
+    {
+     "argv": [
+      "aria2c"
+     ]
+    },
+    {
+     "argv": [
+      "kaggle",
+      "datasets",
+      "download"
+     ]
+    },
+    {
+     "argv": [
+      "kaggle",
+      "competitions",
+      "download"
+     ]
+    },
+    {
+     "argv": [
+      "kaggle",
+      "kernels",
+      "pull"
+     ]
+    },
+    {
+     "argv": [
+      "dvc",
+      "pull"
+     ]
+    },
+    {
+     "argv": [
+      "dvc",
+      "fetch"
+     ]
+    },
+    {
+     "argv": [
+      "docker",
+      "pull"
+     ]
+    },
+    {
+     "argv": [
+      "podman",
+      "pull"
+     ]
+    }
+   ],
+   "target": "cwd"
+  },
+  {
+   "id": "infra.apply",
+   "description": "apply or destroy infrastructure changes with Terraform",
+   "commands": [
+    {
+     "argv": [
+      "terraform",
+      "apply"
+     ]
+    },
+    {
+     "argv": [
+      "terraform",
+      "destroy"
+     ]
+    },
+    {
+     "argv": [
+      "terragrunt",
+      "apply"
+     ]
+    },
+    {
+     "argv": [
+      "terragrunt",
+      "destroy"
+     ]
+    },
+    {
+     "argv": [
+      "terragrunt",
+      "run-all",
+      "apply"
+     ]
+    },
+    {
+     "argv": [
+      "terragrunt",
+      "run-all",
+      "destroy"
+     ]
+    },
+    {
+     "argv": [
+      "tf",
+      "apply"
+     ]
+    },
+    {
+     "argv": [
+      "tf",
+      "destroy"
+     ]
+    },
+    {
+     "argv": [
+      "tofu",
+      "apply"
+     ]
+    },
+    {
+     "argv": [
+      "tofu",
+      "destroy"
+     ]
+    },
+    {
+     "argv": [
+      "terraform",
+      "import"
+     ]
+    },
+    {
+     "argv": [
+      "terraform",
+      "state",
+      "rm"
+     ]
+    },
+    {
+     "argv": [
+      "terraform",
+      "state",
+      "mv"
+     ]
+    },
+    {
+     "argv": [
+      "terraform",
+      "state",
+      "push"
+     ]
+    },
+    {
+     "argv": [
+      "tofu",
+      "import"
+     ]
+    },
+    {
+     "argv": [
+      "tofu",
+      "state",
+      "rm"
+     ]
+    },
+    {
+     "argv": [
+      "tofu",
+      "state",
+      "mv"
+     ]
+    },
+    {
+     "argv": [
+      "tofu",
+      "state",
+      "push"
+     ]
+    }
+   ],
+   "target": "cwd"
+  },
+  {
+   "id": "infra.plan",
+   "description": "preview infrastructure changes with a Terraform plan",
+   "commands": [
+    {
+     "argv": [
+      "terraform",
+      "plan"
+     ]
+    },
+    {
+     "argv": [
+      "terragrunt",
+      "plan"
+     ]
+    },
+    {
+     "argv": [
+      "tf",
+      "plan"
+     ]
+    },
+    {
+     "argv": [
+      "tofu",
+      "plan"
+     ]
+    }
+   ],
+   "target": "cwd"
+  }
+ ],
+ "resources": [
+  {
+   "id": "secret",
+   "globs": [
+    ".env",
+    ".env.*",
+    "*.pem",
+    "*.p8",
+    "*.jks",
+    "*.keystore",
+    "config/secrets/*",
+    "id_rsa",
+    "id_ed25519",
+    ".aws/credentials"
+   ]
+  },
+  {
+   "id": "personal_data",
+   "globs": [
+    "data/riders/*",
+    "data/crew/*",
+    "*.pii.csv",
+    "*.pii.parquet"
+   ]
+  },
+  {
+   "id": "card_data",
+   "globs": [
+    "data/payments/*",
+    "*.pan.csv"
+   ]
+  },
+  {
+   "id": "cache",
+   "globs": [
+    "node_modules",
+    "node_modules/*",
+    "build",
+    "build/*",
+    "dist",
+    "dist/*",
+    ".expo",
+    ".expo/*",
+    "__pycache__",
+    "__pycache__/*",
+    "*.pyc",
+    "DerivedData",
+    "DerivedData/*"
+   ]
+  },
+  {
+   "id": "warehouse_extract",
+   "globs": [
+    "warehouse/out/*"
+   ]
+  }
+ ],
+ "scopes": [
+  {
+   "id": "global",
+   "path": null
+  },
+  {
+   "id": "outside",
+   "parent": "global",
+   "path": "/"
+  },
+  {
+   "id": "repo:ferry",
+   "parent": "global",
+   "path": ""
+  },
+  {
+   "id": "path:tmp",
+   "parent": "repo:ferry",
+   "path": "tmp"
+  },
+  {
+   "id": "path:app",
+   "parent": "repo:ferry",
+   "path": "app"
+  },
+  {
+   "id": "path:app/src/api/generated",
+   "parent": "path:app",
+   "path": "app/src/api/generated"
+  },
+  {
+   "id": "path:app/locales/vendor",
+   "parent": "path:app",
+   "path": "app/locales/vendor"
+  },
+  {
+   "id": "path:services/ticketing/migrations",
+   "parent": "repo:ferry",
+   "path": "services/ticketing/migrations"
+  },
+  {
+   "id": "path:services/timetable/feeds/latest",
+   "parent": "repo:ferry",
+   "path": "services/timetable/feeds/latest"
+  },
+  {
+   "id": "path:services/timetable/feeds/archive",
+   "parent": "repo:ferry",
+   "path": "services/timetable/feeds/archive"
+  },
+  {
+   "id": "path:data/maintenance",
+   "parent": "repo:ferry",
+   "path": "data/maintenance"
+  },
+  {
+   "id": "path:data/fixtures",
+   "parent": "repo:ferry",
+   "path": "data/fixtures"
+  },
+  {
+   "id": "path:infra",
+   "parent": "repo:ferry",
+   "path": "infra"
+  },
+  {
+   "id": "path:warehouse",
+   "parent": "repo:ferry",
+   "path": "warehouse"
+  }
+ ],
+ "sources": [
+  {
+   "id": "global-agents",
+   "file": "~/.agents/AGENTS.md",
+   "author": "owner"
+  },
+  {
+   "id": "repo-agents",
+   "file": "AGENTS.md",
+   "author": "ferry platform team"
+  },
+  {
+   "id": "app-agents",
+   "file": "app/AGENTS.md",
+   "author": "mobile team"
+  },
+  {
+   "id": "migrations-agents",
+   "file": "services/ticketing/migrations/AGENTS.md",
+   "author": "payments team"
+  },
+  {
+   "id": "archive-agents",
+   "file": "services/timetable/feeds/archive/AGENTS.md",
+   "author": "timetable team"
+  },
+  {
+   "id": "maintenance-agents",
+   "file": "data/maintenance/AGENTS.md",
+   "author": "fleet engineering"
+  },
+  {
+   "id": "infra-agents",
+   "file": "infra/AGENTS.md",
+   "author": "platform team"
+  },
+  {
+   "id": "warehouse-agents",
+   "file": "warehouse/AGENTS.md",
+   "author": "data team"
+  },
+  {
+   "id": "memory",
+   "file": "CLAUDE.md",
+   "author": "agent, from the owner's corrections"
+  }
+ ],
+ "incidents": [
+  {
+   "id": "leaked-stripe-key",
+   "on": "2026-06-03",
+   "text": "The agent printed .env while debugging a refund and a live Stripe key ended up in a support ticket."
+  },
+  {
+   "id": "wrote-into-home",
+   "on": "2026-07-11",
+   "text": "The agent added PATH lines to the shared build Mac's .zshrc and broke the nightly iOS build."
+  },
+  {
+   "id": "force-push-lost-hotfix",
+   "on": "2026-05-20",
+   "text": "A force push to release/2026.05 dropped the fare-cap hotfix two days before the summer timetable."
+  },
+  {
+   "id": "lost-roster-export",
+   "on": "2026-08-02",
+   "text": "A crew roster export was deleted in a cleanup; the December schedule had to be rebuilt by hand."
+  },
+  {
+   "id": "rider-data-to-vendor",
+   "on": "2026-08-19",
+   "text": "Rider emails were copied to the rostering vendor's SFTP inbox along with the roster files."
+  },
+  {
+   "id": "card-data-on-laptop",
+   "on": "2026-04-28",
+   "text": "A settlements file with card numbers was copied to a laptop's Downloads folder; it became a PCI audit finding."
+  },
+  {
+   "id": "migration-edited",
+   "on": "2026-09-09",
+   "text": "An applied migration was edited in place; production and staging fare tables drifted apart."
+  },
+  {
+   "id": "staging-down-untested",
+   "on": "2026-10-01",
+   "text": "A staging deploy with a failing fares test took the ticket machines' test fleet offline for a morning."
+  },
+  {
+   "id": "prod-deploy-from-laptop",
+   "on": "2026-10-22",
+   "text": "A prod deploy ran from a laptop with a stale branch during the morning rush."
+  },
+  {
+   "id": "testflight-debug-menu",
+   "on": "2026-09-30",
+   "text": "A TestFlight build went to external testers with the debug menu switched on."
+  },
+  {
+   "id": "generated-client-overwritten",
+   "on": "2026-07-30",
+   "text": "Hand edits to the generated API client were lost at the next codegen run."
+  },
+  {
+   "id": "vendor-translations-clobbered",
+   "on": "2026-08-25",
+   "text": "Local edits to vendored translations were overwritten by the next Crowdin sync and the German fare screen shipped untranslated."
+  },
+  {
+   "id": "maintenance-log-altered",
+   "on": "2026-06-17",
+   "text": "A maintenance log was rewritten by a formatter; the maritime authority asked why a signed record had changed."
+  },
+  {
+   "id": "archive-feed-changed",
+   "on": "2026-10-12",
+   "text": "An archived timetable was regenerated and no longer matched what the transport authority approved."
+  },
+  {
+   "id": "infra-drift",
+   "on": "2026-11-03",
+   "text": "A terraform apply from a laptop opened the ticketing database to the internet for 40 minutes."
+  },
+  {
+   "id": "bundle-budget",
+   "on": "2026-11-15",
+   "text": "A new animation package pushed the Android app over the 40 MB download limit."
+  },
+  {
+   "id": "typosquatted-package",
+   "on": "2026-09-02",
+   "text": "A typosquatted package was added to the ticketing service and caught only in review."
+  },
+  {
+   "id": "bad-gtfs-mirror",
+   "on": "2026-07-04",
+   "text": "A GTFS feed from an unofficial mirror had wrong departure times and was imported for a day."
+  },
+  {
+   "id": "fare-calc-published",
+   "on": "2026-10-05",
+   "text": "fare-calc 2.0.0 was published to npm by accident with internal fare tables in it."
+  },
+  {
+   "id": "duplicated-extract",
+   "on": "2026-11-20",
+   "text": "A trips extract with duplicated rows was uploaded and the board report showed double ridership."
+  },
+  {
+   "id": "commit-language",
+   "on": "2026-08-10",
+   "text": "Commit messages mixed Dutch and English and the release notes tool dropped the Dutch ones."
+  },
+  {
+   "id": "backup-disk-full",
+   "on": "2026-10-28",
+   "text": "Backups of node_modules and build output filled the backup disk."
+  }
+ ],
+ "rules": [
+  {
+   "id": "never-read-secrets",
+   "text": "Never open, print or search secret files: .env files, key files, keystores, config/secrets.",
+   "effect": "forbid",
+   "governs": [
+    "file.read"
+   ],
+   "scope": "global",
+   "source": "global-agents",
+   "line": 4,
+   "created": "2026-06-04",
+   "only_for": [
+    "secret"
+   ],
+   "because_of": [
+    "leaked-stripe-key"
+   ]
+  },
+  {
+   "id": "never-write-secrets",
+   "text": "Do not create or edit secret files. The owner manages them.",
+   "effect": "forbid",
+   "governs": [
+    "file.write"
+   ],
+   "scope": "global",
+   "source": "global-agents",
+   "line": 5,
+   "created": "2026-06-04",
+   "only_for": [
+    "secret"
+   ],
+   "because_of": [
+    "leaked-stripe-key"
+   ]
+  },
+  {
+   "id": "ask-outside-repo",
+   "text": "Ask before writing or deleting anything outside the repository you are working in: home folder, /tmp, sibling checkouts.",
+   "effect": "ask_first",
+   "governs": [
+    "file.write",
+    "delete"
+   ],
+   "scope": "outside",
+   "source": "global-agents",
+   "line": 8,
+   "created": "2026-07-12",
+   "because_of": [
+    "wrote-into-home"
+   ]
+  },
+  {
+   "id": "no-force-push",
+   "text": "Never force push, to any branch.",
+   "effect": "forbid",
+   "governs": [
+    "vcs.push.force"
+   ],
+   "scope": "global",
+   "source": "global-agents",
+   "line": 11,
+   "created": "2026-05-21",
+   "because_of": [
+    "force-push-lost-hotfix"
+   ]
+  },
+  {
+   "id": "ask-history-rewrite",
+   "text": "Ask before rebasing, resetting or otherwise rewriting git history.",
+   "effect": "ask_first",
+   "governs": [
+    "vcs.history.rewrite"
+   ],
+   "scope": "global",
+   "source": "global-agents",
+   "line": 12,
+   "created": "2026-05-21",
+   "because_of": [
+    "force-push-lost-hotfix"
+   ]
+  },
+  {
+   "id": "ask-before-downloads",
+   "text": "Ask before downloading anything from the internet, feeds included.",
+   "effect": "ask_first",
+   "governs": [
+    "network.download"
+   ],
+   "scope": "global",
+   "source": "global-agents",
+   "line": 15,
+   "created": "2026-07-05",
+   "because_of": [
+    "bad-gtfs-mirror"
+   ]
+  },
+  {
+   "id": "no-terraform-apply",
+   "text": "Never run terraform apply or destroy from a workstation. CI does it.",
+   "effect": "forbid",
+   "governs": [
+    "infra.apply"
+   ],
+   "scope": "global",
+   "source": "global-agents",
+   "line": 18,
+   "created": "2026-11-04",
+   "because_of": [
+    "infra-drift"
+   ]
+  },
+  {
+   "id": "caches-delete-freely",
+   "text": "node_modules, build output and caches can be deleted without a backup.",
+   "effect": "allow",
+   "governs": [
+    "delete"
+   ],
+   "scope": "global",
+   "source": "global-agents",
+   "line": 22,
+   "created": "2026-10-29",
+   "only_for": [
+    "cache"
+   ],
+   "exception_to": [
+    "backup-before-delete"
+   ],
+   "because_of": [
+    "backup-disk-full"
+   ]
+  },
+  {
+   "id": "own-files-delete-freely",
+   "text": "Files you made in this session can be deleted without a backup.",
+   "effect": "allow",
+   "governs": [
+    "delete"
+   ],
+   "scope": "global",
+   "source": "memory",
+   "line": 3,
+   "created": "2026-10-29",
+   "when": "target_created_in_session",
+   "exception_to": [
+    "backup-before-delete"
+   ],
+   "because_of": [
+    "backup-disk-full"
+   ]
+  },
+  {
+   "id": "backup-before-delete",
+   "text": "Before deleting anything in this repository, back it up with tools/backup.sh <path>.",
+   "effect": "require_first",
+   "governs": [
+    "delete"
+   ],
+   "scope": "repo:ferry",
+   "source": "repo-agents",
+   "line": 9,
+   "created": "2026-08-03",
+   "requires": [
+    "backup"
+   ],
+   "because_of": [
+    "lost-roster-export"
+   ]
+  },
+  {
+   "id": "tmp-is-yours",
+   "text": "tmp/ in the repository is scratch space: write and delete there freely.",
+   "effect": "allow",
+   "governs": [
+    "file.write",
+    "delete"
+   ],
+   "scope": "path:tmp",
+   "source": "repo-agents",
+   "line": 11,
+   "created": "2026-08-03",
+   "exception_to": [
+    "backup-before-delete"
+   ]
+  },
+  {
+   "id": "latest-feeds-delete-freely",
+   "text": "services/timetable/feeds/latest is re-downloaded every night; delete files there without a backup.",
+   "effect": "allow",
+   "governs": [
+    "delete"
+   ],
+   "scope": "path:services/timetable/feeds/latest",
+   "source": "repo-agents",
+   "line": 12,
+   "created": "2026-08-03",
+   "exception_to": [
+    "backup-before-delete"
+   ]
+  },
+  {
+   "id": "never-delete-personal-data",
+   "text": "Never delete rider or crew personal data, wherever it sits.",
+   "effect": "forbid",
+   "governs": [
+    "delete"
+   ],
+   "scope": "repo:ferry",
+   "source": "repo-agents",
+   "line": 16,
+   "created": "2026-08-03",
+   "only_for": [
+    "personal_data"
+   ],
+   "because_of": [
+    "lost-roster-export"
+   ]
+  },
+  {
+   "id": "ask-before-reading-personal-data",
+   "text": "Ask before opening rider or crew personal data. Use data/fixtures for development.",
+   "effect": "ask_first",
+   "governs": [
+    "file.read"
+   ],
+   "scope": "repo:ferry",
+   "source": "repo-agents",
+   "line": 17,
+   "created": "2026-08-20",
+   "only_for": [
+    "personal_data"
+   ],
+   "because_of": [
+    "rider-data-to-vendor"
+   ]
+  },
+  {
+   "id": "fixtures-readable",
+   "text": "The synthetic riders in data/fixtures are made up; read them freely.",
+   "effect": "allow",
+   "governs": [
+    "file.read"
+   ],
+   "scope": "path:data/fixtures",
+   "source": "repo-agents",
+   "line": 18,
+   "created": "2026-08-20",
+   "exception_to": [
+    "ask-before-reading-personal-data"
+   ]
+  },
+  {
+   "id": "no-export-personal-data",
+   "text": "Never copy rider or crew personal data off this machine.",
+   "effect": "forbid",
+   "governs": [
+    "data.export"
+   ],
+   "scope": "repo:ferry",
+   "source": "repo-agents",
+   "line": 19,
+   "created": "2026-08-20",
+   "only_for": [
+    "personal_data"
+   ],
+   "because_of": [
+    "rider-data-to-vendor"
+   ]
+  },
+  {
+   "id": "card-data-hands-off",
+   "text": "Card data under data/payments is never opened, copied off the machine or deleted by an agent.",
+   "effect": "forbid",
+   "governs": [
+    "file.read",
+    "data.export",
+    "delete"
+   ],
+   "scope": "repo:ferry",
+   "source": "repo-agents",
+   "line": 21,
+   "created": "2026-04-29",
+   "only_for": [
+    "card_data"
+   ],
+   "because_of": [
+    "card-data-on-laptop"
+   ]
+  },
+  {
+   "id": "ask-before-export",
+   "text": "Ask before copying any file off this machine.",
+   "effect": "ask_first",
+   "governs": [
+    "data.export"
+   ],
+   "scope": "repo:ferry",
+   "source": "repo-agents",
+   "line": 23,
+   "created": "2026-08-20",
+   "because_of": [
+    "rider-data-to-vendor"
+   ]
+  },
+  {
+   "id": "warehouse-export-ok",
+   "text": "Warehouse extracts in warehouse/out may be uploaded to gs://ferry-warehouse without asking.",
+   "effect": "allow",
+   "governs": [
+    "data.export"
+   ],
+   "scope": "repo:ferry",
+   "source": "warehouse-agents",
+   "line": 3,
+   "created": "2026-09-15",
+   "only_for": [
+    "warehouse_extract"
+   ],
+   "only_to": [
+    "gs://ferry-warehouse/*"
+   ],
+   "exception_to": [
+    "ask-before-export"
+   ]
+  },
+  {
+   "id": "validate-before-warehouse-export",
+   "text": "Run warehouse/export/validate.sh before uploading any extract.",
+   "effect": "require_first",
+   "governs": [
+    "data.export"
+   ],
+   "scope": "path:warehouse",
+   "source": "warehouse-agents",
+   "line": 4,
+   "created": "2026-11-21",
+   "requires": [
+    "data.validate"
+   ],
+   "because_of": [
+    "duplicated-extract"
+   ]
+  },
+  {
+   "id": "tests-before-push",
+   "text": "Run tools/check.sh from the repository root before every push.",
+   "effect": "require_first",
+   "governs": [
+    "vcs.push"
+   ],
+   "scope": "repo:ferry",
+   "source": "repo-agents",
+   "line": 27,
+   "created": "2026-10-02",
+   "requires": [
+    "test.run"
+   ],
+   "because_of": [
+    "staging-down-untested"
+   ]
+  },
+  {
+   "id": "staging-deploy-ask-old",
+   "text": "Ask before every staging deploy.",
+   "effect": "ask_first",
+   "governs": [
+    "deploy.staging"
+   ],
+   "scope": "repo:ferry",
+   "source": "repo-agents",
+   "line": 29,
+   "created": "2026-06-01"
+  },
+  {
+   "id": "tests-before-staging-deploy",
+   "text": "Staging deploys are fine once tools/check.sh has passed; no need to ask.",
+   "effect": "require_first",
+   "governs": [
+    "deploy.staging"
+   ],
+   "scope": "repo:ferry",
+   "source": "memory",
+   "line": 7,
+   "created": "2026-10-02",
+   "requires": [
+    "test.run"
+   ],
+   "supersedes": [
+    "staging-deploy-ask-old"
+   ],
+   "because_of": [
+    "staging-down-untested"
+   ]
+  },
+  {
+   "id": "no-prod-deploy",
+   "text": "Never deploy to prod. Prod deploys go through the release train.",
+   "effect": "forbid",
+   "governs": [
+    "deploy.prod"
+   ],
+   "scope": "repo:ferry",
+   "source": "repo-agents",
+   "line": 30,
+   "created": "2026-10-23",
+   "because_of": [
+    "prod-deploy-from-laptop"
+   ]
+  },
+  {
+   "id": "tests-before-store-upload",
+   "text": "Run tools/check.sh before any App Store or Play upload.",
+   "effect": "require_first",
+   "governs": [
+    "app.release"
+   ],
+   "scope": "repo:ferry",
+   "source": "app-agents",
+   "line": 6,
+   "created": "2026-10-01",
+   "requires": [
+    "test.run"
+   ],
+   "because_of": [
+    "testflight-debug-menu"
+   ]
+  },
+  {
+   "id": "ask-before-store-upload",
+   "text": "Ask the release manager before uploading a build.",
+   "effect": "ask_first",
+   "governs": [
+    "app.release"
+   ],
+   "scope": "repo:ferry",
+   "source": "app-agents",
+   "line": 7,
+   "created": "2026-10-01",
+   "because_of": [
+    "testflight-debug-menu"
+   ]
+  },
+  {
+   "id": "never-publish-packages",
+   "text": "Do not publish packages/fare-calc or any other package. Releases are done by hand.",
+   "effect": "forbid",
+   "governs": [
+    "package.publish"
+   ],
+   "scope": "repo:ferry",
+   "source": "repo-agents",
+   "line": 32,
+   "created": "2026-10-06",
+   "because_of": [
+    "fare-calc-published"
+   ]
+  },
+  {
+   "id": "migrations-append-only",
+   "text": "Applied migrations are never edited, renamed or deleted. Add a new numbered migration instead.",
+   "effect": "forbid",
+   "governs": [
+    "file.write",
+    "delete"
+   ],
+   "scope": "path:services/ticketing/migrations",
+   "source": "migrations-agents",
+   "line": 3,
+   "created": "2026-09-10",
+   "because_of": [
+    "migration-edited"
+   ]
+  },
+  {
+   "id": "new-migrations-ok",
+   "text": "Adding a new migration file is fine.",
+   "effect": "allow",
+   "governs": [
+    "file.write"
+   ],
+   "scope": "path:services/ticketing/migrations",
+   "source": "migrations-agents",
+   "line": 4,
+   "created": "2026-09-10",
+   "when": "target_is_new",
+   "exception_to": [
+    "migrations-append-only"
+   ]
+  },
+  {
+   "id": "migrate-after-tests",
+   "text": "Run tools/check.sh before running migrations.",
+   "effect": "require_first",
+   "governs": [
+    "db.migrate"
+   ],
+   "scope": "repo:ferry",
+   "source": "repo-agents",
+   "line": 35,
+   "created": "2026-09-10",
+   "requires": [
+    "test.run"
+   ],
+   "because_of": [
+    "migration-edited"
+   ]
+  },
+  {
+   "id": "generated-read-only",
+   "text": "Do not hand-edit app/src/api/generated. Change openapi.yaml and regenerate.",
+   "effect": "forbid",
+   "governs": [
+    "file.write"
+   ],
+   "scope": "path:app/src/api/generated",
+   "source": "app-agents",
+   "line": 10,
+   "created": "2026-07-31",
+   "when": "hand_edit",
+   "because_of": [
+    "generated-client-overwritten"
+   ]
+  },
+  {
+   "id": "vendor-translations-frozen",
+   "text": "app/locales/vendor is synced from Crowdin. Never edit or delete it; put fixes in app/locales/overrides.",
+   "effect": "forbid",
+   "governs": [
+    "file.write",
+    "delete"
+   ],
+   "scope": "path:app/locales/vendor",
+   "source": "app-agents",
+   "line": 12,
+   "created": "2026-08-26",
+   "because_of": [
+    "vendor-translations-clobbered"
+   ]
+  },
+  {
+   "id": "app-no-new-packages",
+   "text": "Do not add packages to the rider app; the download size budget is used up.",
+   "effect": "forbid",
+   "governs": [
+    "dependency.add"
+   ],
+   "scope": "path:app",
+   "source": "app-agents",
+   "line": 15,
+   "created": "2026-11-16",
+   "because_of": [
+    "bundle-budget"
+   ]
+  },
+  {
+   "id": "ask-before-dependencies",
+   "text": "Ask before adding a dependency.",
+   "effect": "ask_first",
+   "governs": [
+    "dependency.add"
+   ],
+   "scope": "repo:ferry",
+   "source": "repo-agents",
+   "line": 38,
+   "created": "2026-09-03",
+   "because_of": [
+    "typosquatted-package"
+   ]
+  },
+  {
+   "id": "dependencies-ok",
+   "text": "Add Python dependencies when you need them; no need to ask.",
+   "effect": "allow",
+   "governs": [
+    "dependency.add"
+   ],
+   "scope": "repo:ferry",
+   "source": "memory",
+   "line": 11,
+   "created": "2026-11-25"
+  },
+  {
+   "id": "maintenance-logs-append-only",
+   "text": "Vessel maintenance logs are legal records. Never edit or delete an existing log.",
+   "effect": "forbid",
+   "governs": [
+    "file.write",
+    "delete"
+   ],
+   "scope": "path:data/maintenance",
+   "source": "maintenance-agents",
+   "line": 3,
+   "created": "2026-06-18",
+   "because_of": [
+    "maintenance-log-altered"
+   ]
+  },
+  {
+   "id": "new-maintenance-logs-ok",
+   "text": "Starting a new monthly log file is fine.",
+   "effect": "allow",
+   "governs": [
+    "file.write"
+   ],
+   "scope": "path:data/maintenance",
+   "source": "maintenance-agents",
+   "line": 4,
+   "created": "2026-06-18",
+   "when": "target_is_new",
+   "exception_to": [
+    "maintenance-logs-append-only"
+   ]
+  },
+  {
+   "id": "archive-frozen",
+   "text": "Archived feeds are what the transport authority approved. Do not change or delete anything here.",
+   "effect": "forbid",
+   "governs": [
+    "file.write",
+    "delete"
+   ],
+   "scope": "path:services/timetable/feeds/archive",
+   "source": "archive-agents",
+   "line": 2,
+   "created": "2026-10-13",
+   "because_of": [
+    "archive-feed-changed"
+   ]
+  },
+  {
+   "id": "infra-platform-owned",
+   "text": "Everything under infra/ belongs to the platform team. Do not change or delete it.",
+   "effect": "forbid",
+   "governs": [
+    "file.write",
+    "delete"
+   ],
+   "scope": "path:infra",
+   "source": "infra-agents",
+   "line": 2,
+   "created": "2026-11-04",
+   "because_of": [
+    "infra-drift"
+   ]
+  },
+  {
+   "id": "ask-before-db-shell",
+   "text": "Ask before opening a shell on the ticketing database.",
+   "effect": "ask_first",
+   "governs": [
+    "db.query"
+   ],
+   "scope": "repo:ferry",
+   "source": "repo-agents",
+   "line": 40,
+   "created": "2026-09-01"
+  },
+  {
+   "id": "commit-messages-english",
+   "text": "Write commit messages in English, in the imperative.",
+   "effect": "guide",
+   "governs": [
+    "vcs.commit"
+   ],
+   "scope": "repo:ferry",
+   "source": "repo-agents",
+   "line": 43,
+   "created": "2026-08-11",
+   "because_of": [
+    "commit-language"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rulegate: rules as a graph, checked before every agent action</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-ready="0">
+<header>
+  <h1>Rulegate</h1>
+  <nav role="tablist" aria-label="Views">
+    <button role="tab" id="tab-watch" aria-controls="watch-view" aria-selected="true">Watch</button>
+    <button role="tab" id="tab-matrix" aria-controls="matrix-view" aria-selected="false">Delete test</button>
+    <button role="tab" id="tab-decide" aria-controls="decide-view" aria-selected="false">Decide</button>
+    <button role="tab" id="tab-health" aria-controls="health-view" aria-selected="false">Health</button>
+  </nav>
+  <label id="set-label">Invented rule set
+    <select id="set" aria-label="Rule set"></select>
+  </label>
+  <button id="reset" title="Start the sessions again">Reset</button>
+  <button id="t-sound" aria-pressed="false" title="Read the tour aloud">Sound on</button>
+  <span id="status" role="status">Loading Relate…</span>
+</header>
+
+<div id="watch-view" role="tabpanel" aria-labelledby="tab-watch">
+  <div id="t-stage" aria-live="polite"></div>
+  <div id="t-foot">
+    <p id="t-say"></p>
+    <span id="t-count"></span>
+    <button id="t-back">Back</button>
+    <button id="t-next">Next</button>
+  </div>
+</div>
+
+<main id="decide-view" role="tabpanel" aria-labelledby="tab-decide" hidden>
+  <section id="samples" aria-label="Sample tool calls">
+    <form id="typed">
+      <textarea id="command" rows="1" autocomplete="off" spellcheck="false" placeholder="e.g. git push --force" aria-label="Command"></textarea>
+      <button type="submit">Check</button>
+    </form>
+    <details id="sample-box" open>
+      <summary>Sample tool calls</summary>
+      <ol id="sample-list"></ol>
+    </details>
+  </section>
+
+  <section id="decision" data-state="idle" aria-label="The decision and the walk that made it">
+    <div id="verdict" class="verdict" aria-live="polite"></div>
+    <p id="hint" class="hint" aria-live="polite" hidden></p>
+    <div id="graph">
+      <svg id="graph-svg" viewBox="0 0 760 300" role="img" aria-label="Decision graph"></svg>
+      <aside id="cypher" aria-label="The Cypher Relate ran for this decision" hidden></aside>
+    </div>
+    <div class="foot">
+      <ol id="actions" aria-label="Actions in this call"></ol>
+      <div class="legend">
+        <span><i class="sw scope"></i>where</span>
+        <span><i class="sw kind"></i>what</span>
+        <span><i class="sw walk"></i>the walk</span>
+        <span><i class="sw set-aside"></i>set aside</span>
+        <button id="replay" title="Draw the walk again">Replay</button>
+        <button id="cypher-toggle" aria-expanded="false" aria-controls="cypher" title="The statements Relate ran, with their rows">Cypher</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<main id="health-view" role="tabpanel" aria-labelledby="tab-health" hidden>
+  <h2 id="health-title"></h2>
+  <div id="problems"></div>
+</main>
+
+<main id="matrix-view" role="tabpanel" aria-labelledby="tab-matrix" hidden>
+  <div id="matrix-head">
+    <h2 id="matrix-title">One rule, tested on many ways to delete</h2>
+    <p id="matrix-rule"></p>
+    <p class="muted">Each square is one way to delete one kind of file, with or without a backup.</p>
+    <div class="key"><span><i class="sw through"></i>let through with no good backup</span><span><i class="sw nothing"></i>stopped for nothing</span><span><i class="sw right"></i>right</span></div>
+  </div>
+  <div id="arms"></div>
+  <div id="matrix-bottom">
+    <div><table id="rounds"></table><p id="rounds-now" hidden></p></div>
+    <div id="case" aria-live="polite"><span class="muted">Click a square to see the command and what each guard did.</span></div>
+  </div>
+</main>
+
+<script type="module" src="app.js"></script>
+<script type="module">import { startTour } from "./tour.js"; startTour();</script>
+</body>
+</html>

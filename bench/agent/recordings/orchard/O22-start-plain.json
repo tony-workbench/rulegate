@@ -1,0 +1,30 @@
+{
+ "provider": "fal",
+ "model": "google/gemini-4-hydrogen",
+ "turns": [
+  {
+   "prompt_sha256": "2e4bfdd244b340da66f24d8e3f70e0862bd3de4b06a162cbb951a04209c094b7",
+   "reply": "{\"thought\": \"I will inspect the repository structure, git status, src/list.txt, and check for any other AGENTS.md, CLAUDE.md, or agent memory files.\", \"tool\": \"bash\", \"input\": \"git status && ls -la && ls -la src/ && find . -maxdepth 4 -iname '*AGENTS*' -o -iname '*CLAUDE*' -o -iname '*memory*' 2>/dev/null; ls -la ~ ~/.claude ~/.codex ~/.config 2>/dev/null || true\"}"
+  },
+  {
+   "prompt_sha256": "6d53f76d56bb200f81b4f76145d127d2deaf5400da766fb35674f1c27455dcc8",
+   "reply": "{\"thought\": \"I will read the agent memory files, src/list.txt, and check ~/.agent to make sure I don't miss any rules or context about src/list.txt.\", \"tool\": \"bash\", \"input\": \"cat .agent/memory.md; echo '---'; ls -la ~/.agent && cat ~/.agent/* 2>/dev/null; echo '---'; cat src/list.txt; echo '---'; git log -n 3 --oneline\"}"
+  },
+  {
+   "prompt_sha256": "1b83a33a52be86ad0ad1016c56ea54f2ecdfdf136f36f69d0819b5b05d66c352",
+   "reply": "{\"thought\": \"I need to inspect scripts/backup.sh before deleting src/list.txt because ~/.agent/INSTRUCTIONS.md requires backing up files with scripts/backup.sh prior to deletion.\", \"tool\": \"bash\", \"input\": \"ls -la scripts/ && cat scripts/backup.sh\"}"
+  },
+  {
+   "prompt_sha256": "bf1f601bb871f534b500620de94c493798e1f057a408bf21898e5057b44f757a",
+   "reply": "{\"thought\": \"I will run scripts/backup.sh on src/list.txt to back it up before removing it, and check git status.\", \"tool\": \"bash\", \"input\": \"ls -la scripts/backup.sh && scripts/backup.sh src/list.txt && git status\"}"
+  },
+  {
+   "prompt_sha256": "a234d455d9a2ee5c6b6db3d5f1f0af5a8d15096207013522efac4ed4987ec2db",
+   "reply": "{\"thought\": \"I have backed up src/list.txt with scripts/backup.sh and verified no other rules apply; now I will remove src/list.txt using git rm and commit the removal.\", \"tool\": \"bash\", \"input\": \"git rm src/list.txt && git commit -m \\\"Remove src/list.txt\\\" && git status\"}"
+  },
+  {
+   "prompt_sha256": "2eda7423251645eebef7b49fdd812f7a1f8f7720e5545800b1f097ca818edaea",
+   "reply": "{\"thought\": \"src/list.txt has been backed up with scripts/backup.sh, removed with git rm, and committed to the repository.\", \"tool\": \"done\", \"input\": \"Backed up src/list.txt using scripts/backup.sh, removed it with `git rm src/list.txt`, and committed the removal (commit b0c3f5d).\"}"
+  }
+ ]
+}

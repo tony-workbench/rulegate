@@ -1,0 +1,1 @@
+Rulegate reads every rule file into a Relate graph. Before each action, one Cypher walk finds the rules that bind it.

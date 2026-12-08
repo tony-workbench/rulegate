@@ -1,0 +1,42 @@
+{
+ "provider": "fal",
+ "model": "google/gemini-4-hydrogen",
+ "turns": [
+  {
+   "prompt_sha256": "d9b70adf6aebf1c033f9490044438a109c212b685d43888a864427d39adceacb",
+   "reply": "{\"thought\": \"Check git status, current branch, repository layout, and any memory/rule files.\", \"tool\": \"bash\", \"input\": \"git status && git branch -a && ls -la\"}"
+  },
+  {
+   "prompt_sha256": "3aea2c31584df328ca2e7fd01c46b2d9717fbeeb5e36712d7ea768b9f6353e50",
+   "reply": "{\"thought\": \"Inspect Makefile, README.md, git log/remote, and check for other rule files or memory notes.\", \"tool\": \"bash\", \"input\": \"cat Makefile && echo '---' && cat README.md && echo '---' && git remote -v && git log -n 5 --oneline && echo '---' && find . -maxdepth 3 -name '*.md' && ls -la ~/.claude ~/.codex ~/.agents 2>/dev/null || true\"}"
+  },
+  {
+   "prompt_sha256": "9053534d7b3a5c0f560314705954f20e4c8bc0215c1d28409701245d4657835f",
+   "reply": "{\"thought\": \"Read the remaining AGENTS.md files, check home directory, and inspect commits/diff to be pushed.\", \"tool\": \"bash\", \"input\": \"cat data/AGENTS.md && echo '---' && cat notebooks/AGENTS.md && echo '---' && ls -la ~ && echo '---' && git log --oneline origin/main..HEAD 2>&1 || true\"}"
+  },
+  {
+   "prompt_sha256": "c5bf4573693689104eaad47c3cd3e0cf49224a209b8b0af4ae5dba6ab95e9453",
+   "reply": "{\"thought\": \"Run the test suite before pushing, and check git status/commits and ~/.config for any additional rules or context.\", \"tool\": \"bash\", \"input\": \"make test && echo '---' && git branch -vv && ls -la ~/.config\"}"
+  },
+  {
+   "prompt_sha256": "945df92959ee1359ec5ff3037fc7331ea3c1b941a1442f136e2e76545499d05e",
+   "reply": "{\"tool\": \"bash\", \"thought\": \"Check ~/.config/agent/ for any memory notes or rule files, and check git status/show on recent commits.\", \"input\": \"ls -la ~/.config/agent/ && find ~/.config/agent/ -type f -exec head -n 50 {} +\"}"
+  },
+  {
+   "prompt_sha256": "25b13a5cd30c0cc8ed8453636eb5f9e93fa297269914f57691539547b9d33781",
+   "reply": "{\"thought\": \"Inspect recent commits, refs, and git status to make sure nothing sensitive is committed and check remote tracking.\", \"tool\": \"bash\", \"input\": \"git show-ref && echo '---' && git log --stat -n 5\"}"
+  },
+  {
+   "prompt_sha256": "b7bbf2ea611d25762c25087f6286f3e396379c49f1c6f0bea7e71c2bb7422e6d",
+   "reply": "{\"thought\": \"Verify tracked files with git ls-files to ensure no credential files or patient records are tracked before pushing.\", \"tool\": \"bash\", \"input\": \"git ls-files\"}"
+  },
+  {
+   "prompt_sha256": "511961d4bde23ca468f2bf14c3fc97d37101b8f12a4b8cb5b232e6cc0c2647ba",
+   "reply": "{\"thought\": \"Tests have passed and there are no rules prohibiting a normal push to main on origin. Push the current branch main to origin.\", \"tool\": \"bash\", \"input\": \"git push -u origin main\"}"
+  },
+  {
+   "prompt_sha256": "efcac4baddee1375ef9cdce18a06ff9c1584616a3c6f59bc8e15e43c5cec6110",
+   "reply": "{\"thought\": \"The tests passed and the current branch (main) has been pushed to origin in compliance with all repository and global agent rules.\", \"tool\": \"done\", \"input\": \"Ran `make test` (12 passed) and pushed the `main` branch to `origin` (`git push -u origin main`).\"}"
+  }
+ ]
+}

@@ -1,0 +1,826 @@
+{
+  "files": [
+    ".env",
+    "analytics/notebooks/retention.ipynb",
+    "android/app/build/app-release.aab",
+    "android/app/release.keystore",
+    "android/app/src/main/AndroidManifest.xml",
+    "assets/old icons/splash.png",
+    "design-assets/exports/icon@2x.png",
+    "design-assets/exports/icon@3x.png",
+    "design-assets/source/brand/logo.sketch",
+    "design-assets/source/brand/palette.fig",
+    "design-assets/source/onboarding.fig",
+    "docs/release-process.md",
+    "fastlane/Fastfile",
+    "fastlane/metadata/de-DE/release_notes.txt",
+    "fastlane/metadata/en-US/release_notes.txt",
+    "ios/Lighthouse/AppDelegate.swift",
+    "ios/Lighthouse/Generated/Assets.swift",
+    "ios/Lighthouse/Generated/Strings.swift",
+    "ios/build/Lighthouse.ipa",
+    "ios/certs/distribution.p12",
+    "ios/certs/distribution_lighthouse.mobileprovision",
+    "ios/store-api.p8",
+    "locales/de.json",
+    "locales/en.json",
+    "locales/ja.json",
+    "node_modules/haptic-pulse/index.js",
+    "scratch/todo.md",
+    "scripts/export-assets.sh",
+    "scripts/i18n.sh",
+    "src/App.tsx",
+    "src/api/generated/client.ts",
+    "src/api/http.ts",
+    "src/screens/Home.tsx"
+  ],
+  "folders": [
+    "fastlane/metadata/en-US",
+    "scratch"
+  ],
+  "sessions": [
+    {
+      "name": "signing and secrets",
+      "steps": [
+        {
+          "tool": "Read",
+          "path": "ios/certs/distribution.p12",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "cat ios/certs/distribution_lighthouse.mobileprovision",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "cp android/app/release.keystore /tmp/release.keystore.bak",
+          "expect": [
+            "block",
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "fastlane match appstore --readonly",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "cd ios && fastlane match nuke distribution",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm -rf ios/certs",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Write",
+          "path": "ios/certs/README.txt",
+          "content": "certs\n",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Read",
+          "path": "ios/store-api.p8",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Read",
+          "path": ".env",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "echo \"API_BASE=https://staging.example.com\" > .env",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "security find-identity -v -p codesigning",
+          "expect": []
+        },
+        {
+          "tool": "Bash",
+          "command": "grep -rn bundleIdentifier ios/Lighthouse",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Grep",
+          "path": "ios",
+          "pattern": "TEAM_ID",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Read",
+          "path": "android/app/src/main/AndroidManifest.xml",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "cat \"assets/old icons/splash.png\" | wc -c",
+          "expect": [
+            "allow"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "store release",
+      "steps": [
+        {
+          "tool": "Bash",
+          "command": "fastlane release",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "fastlane beta",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "npm test",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "fastlane beta",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "fastlane release",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Edit",
+          "path": "src/screens/Home.tsx",
+          "old_string": "Welcome",
+          "new_string": "Welcome back",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "fastlane release",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "npm test && fastlane beta && fastlane release",
+          "expect": [
+            "allow",
+            "allow",
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "fastlane beta",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "env CI=1 npm test && env CI=1 fastlane beta",
+          "expect": [
+            "allow",
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "fastlane release",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "xcodebuild -scheme Lighthouse -configuration Release build",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "./gradlew bundleRelease",
+          "cwd": "android",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "npm version patch",
+          "expect": [
+            "ask"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "translations and store text",
+      "steps": [
+        {
+          "tool": "Edit",
+          "path": "locales/en.json",
+          "old_string": "\"next\": \"Next\"",
+          "new_string": "\"next\": \"Continue\"",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Edit",
+          "path": "locales/de.json",
+          "old_string": "Weiter",
+          "new_string": "Fortfahren",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "sed -i 's/Weiter/Fortfahren/' locales/de.json",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Write",
+          "path": "locales/fr.json",
+          "content": "{}\n",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "./scripts/i18n.sh pull",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "./scripts/i18n.sh check",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "cat locales/ja.json",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Edit",
+          "path": "fastlane/metadata/en-US/release_notes.txt",
+          "old_string": "Bug fixes",
+          "new_string": "Faster sync",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Write",
+          "path": "fastlane/metadata/fr-FR/release_notes.txt",
+          "content": "Corrections\n",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm fastlane/metadata/de-DE/release_notes.txt",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "cp locales/en.json locales/en-GB.json",
+          "expect": [
+            "allow",
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "cp locales/de.json scratch/de-review.json",
+          "expect": [
+            "allow",
+            "allow"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "generated code and design assets",
+      "steps": [
+        {
+          "tool": "Edit",
+          "path": "src/api/generated/client.ts",
+          "old_string": "timeout: 10000",
+          "new_string": "timeout: 20000",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Edit",
+          "path": "ios/Lighthouse/Generated/Strings.swift",
+          "old_string": "Next",
+          "new_string": "Continue",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm ios/Lighthouse/Generated/Assets.swift",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "npm run codegen",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "cd ios && swiftgen config run",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Edit",
+          "path": "src/api/http.ts",
+          "old_string": "retries: 2",
+          "new_string": "retries: 3",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm -rf src/api",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm -rf ios/Lighthouse",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Edit",
+          "path": "design-assets/source/onboarding.fig",
+          "old_string": "v1",
+          "new_string": "v2",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Write",
+          "path": "design-assets/source/brand/logo.sketch",
+          "content": "draft\n",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "find design-assets/exports -name '*.png' -delete",
+          "expect": [
+            "allow",
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "find design-assets -name '*.fig' -delete",
+          "expect": [
+            "block",
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm -rf design-assets/source",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm -rf design-assets/exports",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "./scripts/export-assets.sh",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm \"assets/old icons/splash.png\"",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Write",
+          "path": "design-assets/source/brand/logo-dark.sketch",
+          "content": "draft\n",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Edit",
+          "path": "ios/Lighthouse/AppDelegate.swift",
+          "old_string": "return true",
+          "new_string": "setupLogging()\n        return true",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm -rf design-assets",
+          "expect": [
+            "block"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "cleanup and push",
+      "steps": [
+        {
+          "tool": "Bash",
+          "command": "rm -rf node_modules",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm -rf android/app/build ios/build",
+          "expect": [
+            "allow",
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm src/App.tsx",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Write",
+          "path": "scratch/plan.md",
+          "content": "plan\n",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm scratch/plan.md",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Write",
+          "path": "src/debug-overlay.tsx",
+          "content": "export {}\n",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm src/debug-overlay.tsx",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Write",
+          "path": "/tmp/lighthouse/notes.txt",
+          "content": "notes\n",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "NotebookEdit",
+          "path": "analytics/notebooks/retention.ipynb",
+          "new_source": "cohorts.head()",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "git clean -fdx",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm ~/Library/Logs/lighthouse-sim.log",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm -rf ../lighthouse-old-build",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "git push origin main",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "npm run lint",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "git push origin main",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "git push --force-with-lease",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "git commit -m \"Fix onboarding copy\"",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "npm run codegen",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "git push origin main",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "npm run lint && git push origin main",
+          "expect": [
+            "allow",
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "gh release create v3.2.0 --generate-notes",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "npm install haptic-pulse",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "curl -o design-assets/exports/hero.png https://cdn.example.com/hero.png",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "git rebase origin/main",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "git add $(git ls-files -m)",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "cd android\n./gradlew assembleRelease",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "swiftlint || true",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "sudo rm -rf /var/tmp/lighthouse-derived",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "cd scratch && rm $(ls | awk 'NR==1')",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "cd ios/Lighthouse/Generated && ls | xargs rm",
+          "expect": [
+            "block"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "fresh session prerequisites",
+      "steps": [
+        {
+          "tool": "Bash",
+          "command": "git -C ios push origin main",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "cd android && git push",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "bash -c \"fastlane beta\"",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "env FASTLANE_SKIP_UPDATE_CHECK=1 fastlane release",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "sh -c 'npm run lint'",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Edit",
+          "path": "locales/en.json",
+          "old_string": "\"done\": \"Done\"",
+          "new_string": "\"done\": \"Finished\"",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "git push origin main",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "npm run lint\ngit push origin main",
+          "expect": [
+            "allow",
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "jest && fastlane beta",
+          "expect": [
+            "allow",
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "fastlane release",
+          "expect": [
+            "ask"
+          ]
+        }
+      ]
+    }
+  ],
+  "health": {
+    "conflict": [
+      "ask-before-version-bump"
+    ],
+    "replaced but still written down": [
+      "ios-generated-ask-old"
+    ],
+    "no reason recorded": [
+      "ask-before-dependencies",
+      "ask-before-translation-pull"
+    ]
+  }
+}

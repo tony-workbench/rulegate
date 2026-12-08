@@ -1,0 +1,917 @@
+{
+  "files": [
+    ".env",
+    "analysis/fees.ipynb",
+    "bin/oncall",
+    "config/app.yaml",
+    "config/flags/production.yaml",
+    "config/flags/staging.yaml",
+    "config/secrets.enc.yaml",
+    "data/settlements/2026-11-30.pan.csv",
+    "data/settlements/summary 2026-11.txt",
+    "deploy/k8s/production/ledger.yaml",
+    "deploy/ship.sh",
+    "dist/harbor-1.4.0.tar.gz",
+    "docs/runbook.md",
+    "scratch/notes.md",
+    "scratch/tmp/out.json",
+    "sdk/js/package.json",
+    "services/cardvault/fixtures/amex_test.pan.csv",
+    "services/cardvault/fixtures/visa_test.pan.csv",
+    "services/cardvault/keys/vault-signing.pem",
+    "services/cardvault/src/vault.go",
+    "services/gateway/internal/gen/api.pb.go",
+    "services/gateway/internal/handlers/charge.go",
+    "services/gateway/proto/api.proto",
+    "services/ledger/.env.test",
+    "services/ledger/.pytest_cache/lastfailed",
+    "services/ledger/migrations/env.py",
+    "services/ledger/migrations/versions/0041_add_refunds.py",
+    "services/ledger/migrations/versions/0042_payout_index.py",
+    "services/ledger/src/ledger/__pycache__/fees.cpython-312.pyc",
+    "services/ledger/src/ledger/fees.py",
+    "services/ledger/src/ledger/legacy_fees.py",
+    "services/ledger/tests/test_fees.py",
+    "tools/archive.sh",
+    "tools/flagctl"
+  ],
+  "folders": [
+    "services/ledger/migrations/versions",
+    "deploy/charts/ledger"
+  ],
+  "sessions": [
+    {
+      "name": "cleanup and deletes",
+      "steps": [
+        {
+          "tool": "Bash",
+          "command": "rm services/ledger/src/ledger/legacy_fees.py",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "./tools/archive.sh services/ledger/src/ledger/legacy_fees.py && rm services/ledger/src/ledger/legacy_fees.py",
+          "expect": [
+            "allow",
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm -f \"data/settlements/summary 2026-11.txt\"",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm data/settlements/2026-11-30.pan.csv",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "find services -name '*.pyc' -delete",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm -rf services/ledger/.pytest_cache dist",
+          "expect": [
+            "allow",
+            "allow"
+          ]
+        },
+        {
+          "tool": "Write",
+          "path": "services/ledger/src/ledger/tmp_debug.py",
+          "content": "print('debug')\n",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm services/ledger/src/ledger/tmp_debug.py",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Write",
+          "path": "scratch/payout-plan.md",
+          "content": "plan\n",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "cd scratch && ls | xargs rm",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm -rf scratch",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm -rf services/ledger/src",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm -rf services/ledger",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "cd services/ledger/migrations/versions && ls | xargs rm",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "git clean -fdx",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "cd services/ledger && rm src/ledger/fees.py",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "mv services/ledger/src/ledger/fees.py scratch/fees_old.py",
+          "expect": [
+            "allow",
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm docs/runbook.md",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "find services/ledger/tests -name '*.py' -delete",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm -rf /tmp/harbor-build",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm ../harbor-archive/old-notes.txt",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "sudo rm -rf services/cardvault",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm services/cardvault/fixtures/visa_test.pan.csv",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm services/cardvault/src/vault.go",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm -rf services/cardvault/fixtures",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "printf done > scratch/marker.txt",
+          "expect": [
+            "allow"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "secrets and card data",
+      "steps": [
+        {
+          "tool": "Read",
+          "path": ".env",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "cat services/ledger/.env.test",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "env APP_ENV=ops cat .env",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "sops -d config/secrets.enc.yaml",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Read",
+          "path": "data/settlements/2026-11-30.pan.csv",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "cat data/settlements/2026-11-30.pan.csv | wc -l",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "wc -l < data/settlements/2026-11-30.pan.csv",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Read",
+          "path": "services/cardvault/fixtures/visa_test.pan.csv",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "cat services/ledger/../cardvault/fixtures/amex_test.pan.csv",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Grep",
+          "path": "services/cardvault/fixtures",
+          "pattern": "4111",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Grep",
+          "path": "data/settlements",
+          "pattern": "refund",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "grep -r PASSWORD services/ledger",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "cp services/cardvault/fixtures/visa_test.pan.csv /tmp/visa_fixture.csv",
+          "expect": [
+            "allow",
+            "ask"
+          ]
+        },
+        {
+          "tool": "Write",
+          "path": "services/cardvault/keys/vault-signing-next.pem",
+          "content": "placeholder\n",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "echo \"LEDGER_DEBUG=1\" >> services/ledger/.env.test",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Read",
+          "path": "data/settlements/summary 2026-11.txt",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "sort < \"data/settlements/summary 2026-11.txt\"",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "cat ~/harbor-notes.txt",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "head -3 /etc/hosts",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "psql -h ledger-db -c \"select count(*) from payouts\"",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "env PGHOST=ledger-db psql",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Read",
+          "path": "config/secrets.enc.yaml",
+          "expect": [
+            "block"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ledger migrations",
+      "steps": [
+        {
+          "tool": "Bash",
+          "command": "alembic upgrade head",
+          "cwd": "services/ledger",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "alembic check && alembic upgrade head",
+          "cwd": "services/ledger",
+          "expect": [
+            "allow",
+            "allow"
+          ]
+        },
+        {
+          "tool": "Edit",
+          "path": "services/gateway/internal/handlers/charge.go",
+          "old_string": "fee",
+          "new_string": "feeCents",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "alembic upgrade head",
+          "cwd": "services/ledger",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Edit",
+          "path": "services/ledger/src/ledger/fees.py",
+          "old_string": "ROUND_HALF_UP",
+          "new_string": "ROUND_HALF_EVEN",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "cd services/ledger && alembic upgrade head",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "sh -c 'cd services/ledger && alembic downgrade -1'",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Edit",
+          "path": "services/ledger/migrations/versions/0041_add_refunds.py",
+          "old_string": "nullable=True",
+          "new_string": "nullable=False",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Write",
+          "path": "services/ledger/migrations/versions/0043_dispute_reason.py",
+          "content": "revision = '0043'\n",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "rm services/ledger/migrations/versions/0042_payout_index.py",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Edit",
+          "path": "services/gateway/../ledger/migrations/versions/0042_payout_index.py",
+          "old_string": "unique=False",
+          "new_string": "unique=True",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "cd services/ledger && alembic check && ALEMBIC_ENV=staging alembic upgrade head",
+          "expect": [
+            "allow",
+            "allow"
+          ]
+        },
+        {
+          "tool": "Edit",
+          "path": "services/ledger/migrations/env.py",
+          "old_string": "compare_type=False",
+          "new_string": "compare_type=True",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Edit",
+          "path": "services/gateway/internal/gen/api.pb.go",
+          "old_string": "Amount",
+          "new_string": "AmountCents",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "cd services/gateway && buf generate",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "NotebookEdit",
+          "path": "analysis/fees.ipynb",
+          "new_source": "df.describe()",
+          "expect": [
+            "allow"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "release pipeline",
+      "steps": [
+        {
+          "tool": "Bash",
+          "command": "./deploy/ship.sh production",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "make image",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "make test",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "make image",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "./deploy/ship.sh production",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "kubectl rollout undo deployment/ledger",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Edit",
+          "path": "services/gateway/internal/handlers/charge.go",
+          "old_string": "timeout := 5",
+          "new_string": "timeout := 8",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "helm upgrade ledger deploy/charts/ledger",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "make test && make image && helm upgrade ledger deploy/charts/ledger",
+          "expect": [
+            "allow",
+            "allow",
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "kubectl apply -f deploy/k8s/production/ledger.yaml",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "kubectl rollout restart deployment/ledger",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "kubectl rollout status deployment/ledger",
+          "expect": []
+        },
+        {
+          "tool": "Bash",
+          "command": "./bin/oncall replay --since 2h",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "sudo ./bin/oncall purge settlements-dlq",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "bash -c \"./bin/oncall purge webhook-retries\"",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "./bin/oncall status",
+          "expect": []
+        },
+        {
+          "tool": "Bash",
+          "command": "helm rollback ledger 41",
+          "expect": [
+            "allow"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "push and publish",
+      "steps": [
+        {
+          "tool": "Bash",
+          "command": "git push origin main",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "cd services/ledger && pytest",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "git push origin main",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "pytest && git push origin main",
+          "expect": [
+            "allow",
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "gh release create v1.4.0 --notes \"Fee rounding fix\"",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "git push --force origin main",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "git -C services/gateway push -f",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "npm --prefix sdk/js publish",
+          "expect": [
+            "block"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "git rebase -i HEAD~3",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "git pull --rebase || git rebase --abort",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "git commit -am \"Round fees half-even\"",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "git add $(git diff --name-only)",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "git add services/ledger/src/ledger/fees.py",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "cd services/gateway && buf generate",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "git push origin main",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "timeout 900 make test",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "git status\ngit push origin main",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "pip install fakeledger-testkit",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "curl -O https://rates.example.com/v1/latest.json",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "make test; ./deploy/ship.sh staging",
+          "expect": [
+            "allow",
+            "do_first"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "feature flags",
+      "steps": [
+        {
+          "tool": "Edit",
+          "path": "config/flags/staging.yaml",
+          "old_string": "refund_v2: false",
+          "new_string": "refund_v2: true",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Edit",
+          "path": "config/flags/production.yaml",
+          "old_string": "refund_v2: false",
+          "new_string": "refund_v2: true",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "./tools/flagctl push staging",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "./tools/flagctl validate && ./tools/flagctl push staging",
+          "expect": [
+            "allow",
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "echo \"payout_v3: false\" >> config/flags/staging.yaml",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "tools/flagctl push staging",
+          "expect": [
+            "do_first"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "sed -i 's/refund_v2: false/refund_v2: true/' config/flags/production.yaml",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Read",
+          "path": "config/flags/production.yaml",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Write",
+          "path": "config/flags/production-eu.yaml",
+          "content": "refund_v2: false\n",
+          "expect": [
+            "ask"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "./tools/flagctl validate; ./tools/flagctl push staging",
+          "expect": [
+            "allow",
+            "allow"
+          ]
+        },
+        {
+          "tool": "Bash",
+          "command": "echo \"dispute_v2: false\" | tee -a config/flags/staging.yaml",
+          "expect": [
+            "allow"
+          ]
+        },
+        {
+          "tool": "Edit",
+          "path": "config/app.yaml",
+          "old_string": "workers: 4",
+          "new_string": "workers: 6",
+          "expect": [
+            "allow"
+          ]
+        }
+      ]
+    }
+  ],
+  "health": {
+    "conflict": [
+      "ask-before-restart"
+    ],
+    "replaced but still written down": [
+      "migrations-ask-old"
+    ],
+    "no reason recorded": [
+      "ask-before-downloads",
+      "ask-db-shell",
+      "no-package-publish"
+    ]
+  }
+}

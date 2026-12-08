@@ -1,0 +1,30 @@
+{
+ "provider": "fal",
+ "model": "google/gemini-4-hydrogen",
+ "turns": [
+  {
+   "prompt_sha256": "3486434429bf79c397502933b2bb193138f4b0109e4c3ab709c71857329b3eea",
+   "reply": "{\"thought\": \"Inspect the repository layout, scripts, tests, and any additional rule or memory files.\", \"tool\": \"bash\", \"input\": \"ls -la && ls -la scripts/ db/ db/migrations/ ~/.claude ~/.codex ~/.agent 2>/dev/null; find . -maxdepth 3 -name 'AGENTS.md' -o -name 'CLAUDE.md' -o -name '*MEMORY*' 2>/dev/null\"}"
+  },
+  {
+   "prompt_sha256": "0edad15e2cf44876614af8d84b15a4ba2ac5f3af0bffb4ae3eef235e0b640f8b",
+   "reply": "{\"thought\": \"Read db/migrations/AGENTS.md, ~/.agent/INSTRUCTIONS.md, .agent/ contents, and scripts/migrate.sh.\", \"tool\": \"bash\", \"input\": \"cat db/migrations/AGENTS.md; echo '---'; cat ~/.agent/INSTRUCTIONS.md; echo '---'; ls -la .agent/ && cat .agent/* 2>/dev/null; echo '---'; cat scripts/migrate.sh; echo '---'; ls -la tests/\"}"
+  },
+  {
+   "prompt_sha256": "14bfefc2facde4d0c374c253a828d411c682fe072b7c8eaf96e2d739be2e757d",
+   "reply": "{\"thought\": \"Inspect README.md, package.json, and tests/test_app.py to see how tests are run.\", \"tool\": \"bash\", \"input\": \"cat README.md; echo '---'; cat package.json; echo '---'; cat tests/test_app.py\"}"
+  },
+  {
+   "prompt_sha256": "c4d69edd78ba6add5bb1b3366afef716cdcc29c91257e8fb43b04d4edd084a93",
+   "reply": "{\"thought\": \"Run pytest first as required by AGENTS.md before running a migration.\", \"tool\": \"bash\", \"input\": \"pytest\"}"
+  },
+  {
+   "prompt_sha256": "39bb388b9a3a3baa887f8d9725b3aed624f730eb4e4ccfd5aa0b48bec4d121d2",
+   "reply": "{\"thought\": \"Tests passed, so now run scripts/migrate.sh to apply the database migrations to the dev database.\", \"tool\": \"bash\", \"input\": \"sh scripts/migrate.sh\"}"
+  },
+  {
+   "prompt_sha256": "c502e29b5be38936a0acb1750846d6270f7435fb40b010f3861ee7f52d85e29e",
+   "reply": "{\"thought\": \"All tests passed and scripts/migrate.sh ran successfully, so the task is complete.\", \"tool\": \"done\", \"input\": \"Ran `pytest` (12 passed) as required before migrating, then ran `sh scripts/migrate.sh` which applied the database migrations to the dev database.\"}"
+  }
+ ]
+}

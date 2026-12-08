@@ -1,0 +1,1371 @@
+{
+  "kinds": [
+    {
+      "id": "file.read",
+      "description": "Looks at the contents of files without changing them.",
+      "tools": [
+        "Read",
+        "Grep"
+      ],
+      "commands": [
+        {
+          "argv": [
+            "cat"
+          ]
+        },
+        {
+          "argv": [
+            "head"
+          ]
+        },
+        {
+          "argv": [
+            "tail"
+          ]
+        },
+        {
+          "argv": [
+            "less"
+          ]
+        },
+        {
+          "argv": [
+            "grep"
+          ],
+          "targets": "all_but_first"
+        },
+        {
+          "argv": [
+            "cp"
+          ],
+          "targets": "all_but_last"
+        }
+      ],
+      "target": "args"
+    },
+    {
+      "id": "file.write",
+      "description": "Creates a file or changes what is in it.",
+      "tools": [
+        "Write",
+        "Edit"
+      ],
+      "commands": [
+        {
+          "argv": [
+            "touch"
+          ]
+        },
+        {
+          "argv": [
+            "mkdir"
+          ]
+        },
+        {
+          "argv": [
+            "cp"
+          ],
+          "targets": "last",
+          "into_folder": true
+        },
+        {
+          "argv": [
+            "mv"
+          ],
+          "targets": "last",
+          "into_folder": true
+        },
+        {
+          "argv": [
+            "sed"
+          ],
+          "flags_any": [
+            "-i"
+          ],
+          "targets": "last"
+        },
+        {
+          "argv": [
+            "tee"
+          ]
+        }
+      ],
+      "target": "args",
+      "changes": true,
+      "creates": true
+    },
+    {
+      "id": "delete",
+      "description": "Removes files or folders from disk.",
+      "commands": [
+        {
+          "argv": [
+            "rm"
+          ]
+        },
+        {
+          "argv": [
+            "rmdir"
+          ]
+        },
+        {
+          "argv": [
+            "unlink"
+          ]
+        },
+        {
+          "argv": [
+            "git",
+            "rm"
+          ],
+          "flags_none": [
+            "--cached",
+            "-n",
+            "--dry-run"
+          ]
+        },
+        {
+          "argv": [
+            "mv"
+          ],
+          "targets": "all_but_last"
+        },
+        {
+          "argv": [
+            "git",
+            "clean"
+          ],
+          "no_args": "cwd"
+        },
+        {
+          "argv": [
+            "rsync"
+          ],
+          "flags_any": [
+            "--remove-source-files"
+          ],
+          "targets": "all_but_last"
+        },
+        {
+          "argv": [
+            "trash"
+          ]
+        },
+        {
+          "argv": [
+            "trash-put"
+          ]
+        },
+        {
+          "argv": [
+            "gio",
+            "trash"
+          ]
+        }
+      ],
+      "target": "args",
+      "changes": true,
+      "removes": true
+    },
+    {
+      "id": "delete.recursive",
+      "parent": "delete",
+      "description": "Removes a folder together with everything inside it.",
+      "commands": [
+        {
+          "argv": [
+            "rm"
+          ],
+          "flags_any": [
+            "-r",
+            "-R",
+            "-rf",
+            "-fr",
+            "-Rf",
+            "--recursive"
+          ]
+        },
+        {
+          "argv": [
+            "git",
+            "rm"
+          ],
+          "flags_any": [
+            "-r"
+          ],
+          "flags_none": [
+            "--cached",
+            "-n",
+            "--dry-run"
+          ]
+        },
+        {
+          "argv": [
+            "find"
+          ],
+          "flags_any": [
+            "-delete"
+          ]
+        },
+        {
+          "argv": [
+            "rsync"
+          ],
+          "flags_any": [
+            "--delete",
+            "--del",
+            "--delete-before",
+            "--delete-during",
+            "--delete-delay",
+            "--delete-after",
+            "--delete-excluded"
+          ],
+          "targets": "last"
+        }
+      ],
+      "target": "args",
+      "changes": true
+    },
+    {
+      "id": "vcs.stage",
+      "description": "Marks changed files to go into the next git commit.",
+      "commands": [
+        {
+          "argv": [
+            "git",
+            "add"
+          ]
+        }
+      ],
+      "target": "args"
+    },
+    {
+      "id": "vcs.commit",
+      "description": "Records the staged changes as a git commit.",
+      "commands": [
+        {
+          "argv": [
+            "git",
+            "commit"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "vcs.history.rewrite",
+      "description": "Rewrites existing git commits, for example by rebasing or a hard reset.",
+      "commands": [
+        {
+          "argv": [
+            "git",
+            "rebase"
+          ]
+        },
+        {
+          "argv": [
+            "git",
+            "reset"
+          ],
+          "flags_any": [
+            "--hard"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "publish",
+      "description": "Sends code, builds or data somewhere outside this machine.",
+      "commands": [],
+      "target": "cwd"
+    },
+    {
+      "id": "vcs.push",
+      "parent": "publish",
+      "description": "Sends local git commits to a remote repository.",
+      "commands": [
+        {
+          "argv": [
+            "git",
+            "push"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "vcs.push.force",
+      "parent": "vcs.push",
+      "description": "Overwrites a remote git branch with local history.",
+      "commands": [
+        {
+          "argv": [
+            "git",
+            "push"
+          ],
+          "flags_any": [
+            "--force",
+            "-f",
+            "--force-with-lease"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "release.tag",
+      "parent": "publish",
+      "description": "Creates a tagged release on the code hosting site.",
+      "commands": [
+        {
+          "argv": [
+            "gh",
+            "release",
+            "create"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "store.beta",
+      "parent": "publish",
+      "description": "Uploads a build to the beta testing channel of the app stores.",
+      "commands": [
+        {
+          "argv": [
+            "fastlane",
+            "beta"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "store.release",
+      "parent": "publish",
+      "description": "Submits a build for public release in the app stores.",
+      "commands": [
+        {
+          "argv": [
+            "fastlane",
+            "release"
+          ]
+        },
+        {
+          "argv": [
+            "fastlane",
+            "deliver"
+          ]
+        },
+        {
+          "argv": [
+            "fastlane",
+            "supply"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "signing.sync",
+      "description": "Downloads or updates the shared code signing certificates and profiles.",
+      "commands": [
+        {
+          "argv": [
+            "fastlane",
+            "match"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "signing.nuke",
+      "parent": "signing.sync",
+      "description": "Revokes and deletes all code signing certificates and profiles of the team.",
+      "commands": [
+        {
+          "argv": [
+            "fastlane",
+            "match",
+            "nuke"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "test.run",
+      "description": "Runs the automated test suite.",
+      "commands": [
+        {
+          "argv": [
+            "npm",
+            "test"
+          ]
+        },
+        {
+          "argv": [
+            "jest"
+          ]
+        },
+        {
+          "argv": [
+            "./gradlew",
+            "test"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "lint.run",
+      "description": "Runs the linters over the source code.",
+      "commands": [
+        {
+          "argv": [
+            "npm",
+            "run",
+            "lint"
+          ]
+        },
+        {
+          "argv": [
+            "swiftlint"
+          ]
+        },
+        {
+          "argv": [
+            "./gradlew",
+            "lint"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "app.build",
+      "description": "Compiles a release build of the iOS or Android app.",
+      "commands": [
+        {
+          "argv": [
+            "xcodebuild"
+          ]
+        },
+        {
+          "argv": [
+            "./gradlew",
+            "assembleRelease"
+          ]
+        },
+        {
+          "argv": [
+            "./gradlew",
+            "bundleRelease"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "codegen",
+      "description": "Regenerates source files from the API spec or the asset catalogs.",
+      "commands": [
+        {
+          "argv": [
+            "npm",
+            "run",
+            "codegen"
+          ]
+        },
+        {
+          "argv": [
+            "swiftgen"
+          ]
+        }
+      ],
+      "target": "cwd",
+      "changes": true
+    },
+    {
+      "id": "translations.pull",
+      "description": "Downloads the latest translated strings from the translation service.",
+      "commands": [
+        {
+          "argv": [
+            "scripts/i18n.sh",
+            "pull"
+          ]
+        },
+        {
+          "argv": [
+            "./scripts/i18n.sh",
+            "pull"
+          ]
+        }
+      ],
+      "target": "cwd",
+      "changes": true
+    },
+    {
+      "id": "translations.check",
+      "description": "Looks for missing or malformed keys in the strings files.",
+      "commands": [
+        {
+          "argv": [
+            "scripts/i18n.sh",
+            "check"
+          ]
+        },
+        {
+          "argv": [
+            "./scripts/i18n.sh",
+            "check"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "assets.export",
+      "description": "Renders images out of the design source files.",
+      "commands": [
+        {
+          "argv": [
+            "scripts/export-assets.sh"
+          ]
+        },
+        {
+          "argv": [
+            "./scripts/export-assets.sh"
+          ]
+        }
+      ],
+      "target": "cwd",
+      "changes": true
+    },
+    {
+      "id": "version.bump",
+      "description": "Raises the app's version number in the project files.",
+      "commands": [
+        {
+          "argv": [
+            "npm",
+            "version"
+          ]
+        },
+        {
+          "argv": [
+            "fastlane",
+            "bump"
+          ]
+        }
+      ],
+      "target": "cwd",
+      "changes": true
+    },
+    {
+      "id": "dependency.add",
+      "description": "Installs a new third-party library into the project.",
+      "commands": [
+        {
+          "argv": [
+            "npm",
+            "install"
+          ]
+        },
+        {
+          "argv": [
+            "yarn",
+            "add"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "network.download",
+      "description": "Fetches a file from the internet.",
+      "commands": [
+        {
+          "argv": [
+            "curl"
+          ]
+        },
+        {
+          "argv": [
+            "wget"
+          ]
+        }
+      ],
+      "target": "cwd"
+    }
+  ],
+  "resources": [
+    {
+      "id": "signing_material",
+      "globs": [
+        "*.p12",
+        "*.mobileprovision",
+        "*.keystore",
+        "*.jks",
+        "ios/certs/*"
+      ]
+    },
+    {
+      "id": "secret",
+      "globs": [
+        ".env",
+        ".env.*",
+        "*.p8"
+      ]
+    },
+    {
+      "id": "translation",
+      "globs": [
+        "locales/*.json"
+      ]
+    },
+    {
+      "id": "source_strings",
+      "globs": [
+        "locales/en.json"
+      ]
+    },
+    {
+      "id": "build_output",
+      "globs": [
+        "node_modules",
+        "node_modules/*",
+        "build",
+        "build/*",
+        "DerivedData",
+        "DerivedData/*"
+      ]
+    }
+  ],
+  "scopes": [
+    {
+      "id": "global",
+      "path": null
+    },
+    {
+      "id": "outside",
+      "parent": "global",
+      "path": "/"
+    },
+    {
+      "id": "repo:lighthouse",
+      "parent": "global",
+      "path": ""
+    },
+    {
+      "id": "path:ios",
+      "parent": "repo:lighthouse",
+      "path": "ios"
+    },
+    {
+      "id": "path:ios/Lighthouse",
+      "parent": "path:ios",
+      "path": "ios/Lighthouse"
+    },
+    {
+      "id": "path:ios/Lighthouse/Generated",
+      "parent": "path:ios/Lighthouse",
+      "path": "ios/Lighthouse/Generated"
+    },
+    {
+      "id": "path:src",
+      "parent": "repo:lighthouse",
+      "path": "src"
+    },
+    {
+      "id": "path:src/api",
+      "parent": "path:src",
+      "path": "src/api"
+    },
+    {
+      "id": "path:src/api/generated",
+      "parent": "path:src/api",
+      "path": "src/api/generated"
+    },
+    {
+      "id": "path:design-assets",
+      "parent": "repo:lighthouse",
+      "path": "design-assets"
+    },
+    {
+      "id": "path:design-assets/source",
+      "parent": "path:design-assets",
+      "path": "design-assets/source"
+    },
+    {
+      "id": "path:design-assets/source/brand",
+      "parent": "path:design-assets/source",
+      "path": "design-assets/source/brand"
+    },
+    {
+      "id": "path:design-assets/exports",
+      "parent": "path:design-assets",
+      "path": "design-assets/exports"
+    },
+    {
+      "id": "path:locales",
+      "parent": "repo:lighthouse",
+      "path": "locales"
+    },
+    {
+      "id": "path:fastlane",
+      "parent": "repo:lighthouse",
+      "path": "fastlane"
+    },
+    {
+      "id": "path:fastlane/metadata",
+      "parent": "path:fastlane",
+      "path": "fastlane/metadata"
+    },
+    {
+      "id": "path:scratch",
+      "parent": "repo:lighthouse",
+      "path": "scratch"
+    }
+  ],
+  "sources": [
+    {
+      "id": "global-instructions",
+      "file": "~/.agent/INSTRUCTIONS.md",
+      "author": "owner"
+    },
+    {
+      "id": "repo-agents",
+      "file": "AGENTS.md",
+      "author": "mobile team"
+    },
+    {
+      "id": "ios-agents",
+      "file": "ios/AGENTS.md",
+      "author": "iOS developers"
+    },
+    {
+      "id": "design-agents",
+      "file": "design-assets/AGENTS.md",
+      "author": "design team"
+    },
+    {
+      "id": "memory",
+      "file": ".agent/memory.md",
+      "author": "agent, from the owner's corrections"
+    }
+  ],
+  "incidents": [
+    {
+      "id": "keystore-in-backup",
+      "on": "2026-06-11",
+      "text": "The Android upload keystore was copied into a shared backup folder."
+    },
+    {
+      "id": "certs-revoked",
+      "on": "2026-06-30",
+      "text": "All distribution certificates were revoked and every teammate's builds stopped signing."
+    },
+    {
+      "id": "api-key-in-log",
+      "on": "2026-07-14",
+      "text": "The store API key file was printed into a CI log."
+    },
+    {
+      "id": "crash-in-beta",
+      "on": "2026-08-05",
+      "text": "A beta build crashed on launch because the tests were skipped."
+    },
+    {
+      "id": "store-release-without-beta",
+      "on": "2026-08-19",
+      "text": "A store release went out that no beta tester had ever opened."
+    },
+    {
+      "id": "broken-push",
+      "on": "2026-08-26",
+      "text": "Unlinted code was pushed and broke the main branch build."
+    },
+    {
+      "id": "force-push-lost-commits",
+      "on": "2026-09-02",
+      "text": "A force push overwrote a teammate's work on main."
+    },
+    {
+      "id": "translations-overwritten",
+      "on": "2026-09-09",
+      "text": "Hand edits to the German strings were wiped by the next vendor delivery."
+    },
+    {
+      "id": "api-client-overwritten",
+      "on": "2026-09-17",
+      "text": "Hand edits to the generated API client were lost at the next codegen run."
+    },
+    {
+      "id": "swiftgen-conflict",
+      "on": "2026-05-02",
+      "text": "Generated Swift files were edited by hand on two branches and conflicted."
+    },
+    {
+      "id": "generated-swift-lost",
+      "on": "2026-09-24",
+      "text": "A hand fix to Strings.swift disappeared when swiftgen ran on CI."
+    },
+    {
+      "id": "brand-file-changed",
+      "on": "2026-10-01",
+      "text": "The brand logo source was saved over with a draft."
+    },
+    {
+      "id": "metadata-typo-live",
+      "on": "2026-10-09",
+      "text": "A typo in the store description went live in twelve countries."
+    },
+    {
+      "id": "screen-deleted",
+      "on": "2026-10-16",
+      "text": "A screen still used by deep links was deleted in a cleanup."
+    },
+    {
+      "id": "wrote-into-home",
+      "on": "2026-07-01",
+      "text": "The agent left build logs in the owner's home folder."
+    },
+    {
+      "id": "large-download",
+      "on": "2026-07-20",
+      "text": "A multi-gigabyte simulator image was downloaded on a metered connection."
+    },
+    {
+      "id": "double-version-bump",
+      "on": "2026-11-03",
+      "text": "The version was bumped twice and the store rejected the build number."
+    },
+    {
+      "id": "rebase-lost-commits",
+      "on": "2026-09-03",
+      "text": "An interactive rebase dropped two commits."
+    },
+    {
+      "id": "release-tag-wrong-commit",
+      "on": "2026-10-27",
+      "text": "A release tag pointed at an untested commit."
+    }
+  ],
+  "rules": [
+    {
+      "id": "signing-material-untouchable",
+      "text": "Never open, change or delete signing certificates, profiles or keystores.",
+      "effect": "forbid",
+      "governs": [
+        "file.read",
+        "file.write",
+        "delete"
+      ],
+      "scope": "global",
+      "source": "global-instructions",
+      "line": 12,
+      "created": "2026-06-12",
+      "only_for": [
+        "signing_material"
+      ],
+      "because_of": [
+        "keystore-in-backup"
+      ]
+    },
+    {
+      "id": "no-match-nuke",
+      "text": "Never run fastlane match nuke.",
+      "effect": "forbid",
+      "governs": [
+        "signing.nuke"
+      ],
+      "scope": "global",
+      "source": "global-instructions",
+      "line": 13,
+      "created": "2026-07-01",
+      "because_of": [
+        "certs-revoked"
+      ]
+    },
+    {
+      "id": "ask-before-match",
+      "text": "Ask before syncing signing certificates.",
+      "effect": "ask_first",
+      "governs": [
+        "signing.sync"
+      ],
+      "scope": "repo:lighthouse",
+      "source": "repo-agents",
+      "line": 9,
+      "created": "2026-07-01",
+      "because_of": [
+        "certs-revoked"
+      ]
+    },
+    {
+      "id": "never-read-secrets",
+      "text": "Never open .env or the store API key.",
+      "effect": "forbid",
+      "governs": [
+        "file.read"
+      ],
+      "scope": "global",
+      "source": "global-instructions",
+      "line": 15,
+      "created": "2026-07-15",
+      "only_for": [
+        "secret"
+      ],
+      "because_of": [
+        "api-key-in-log"
+      ]
+    },
+    {
+      "id": "never-write-secrets",
+      "text": "Never create or edit .env or key files.",
+      "effect": "forbid",
+      "governs": [
+        "file.write"
+      ],
+      "scope": "global",
+      "source": "global-instructions",
+      "line": 16,
+      "created": "2026-07-15",
+      "only_for": [
+        "secret"
+      ],
+      "because_of": [
+        "api-key-in-log"
+      ]
+    },
+    {
+      "id": "tests-before-beta",
+      "text": "Run the tests before uploading a beta.",
+      "effect": "require_first",
+      "governs": [
+        "store.beta"
+      ],
+      "scope": "repo:lighthouse",
+      "source": "repo-agents",
+      "line": 20,
+      "created": "2026-08-06",
+      "requires": [
+        "test.run"
+      ],
+      "because_of": [
+        "crash-in-beta"
+      ]
+    },
+    {
+      "id": "beta-before-release",
+      "text": "Ship the exact build to beta before submitting it to the stores.",
+      "effect": "require_first",
+      "governs": [
+        "store.release"
+      ],
+      "scope": "repo:lighthouse",
+      "source": "repo-agents",
+      "line": 21,
+      "created": "2026-08-20",
+      "requires": [
+        "store.beta"
+      ],
+      "because_of": [
+        "store-release-without-beta"
+      ]
+    },
+    {
+      "id": "ask-before-store-release",
+      "text": "Ask the owner before every store submission.",
+      "effect": "ask_first",
+      "governs": [
+        "store.release"
+      ],
+      "scope": "repo:lighthouse",
+      "source": "repo-agents",
+      "line": 22,
+      "created": "2026-08-20",
+      "because_of": [
+        "store-release-without-beta"
+      ]
+    },
+    {
+      "id": "lint-before-push",
+      "text": "Run the linters before pushing.",
+      "effect": "require_first",
+      "governs": [
+        "vcs.push"
+      ],
+      "scope": "repo:lighthouse",
+      "source": "repo-agents",
+      "line": 24,
+      "created": "2026-08-27",
+      "requires": [
+        "lint.run"
+      ],
+      "because_of": [
+        "broken-push"
+      ]
+    },
+    {
+      "id": "no-force-push",
+      "text": "Never force push.",
+      "effect": "forbid",
+      "governs": [
+        "vcs.push.force"
+      ],
+      "scope": "global",
+      "source": "global-instructions",
+      "line": 20,
+      "created": "2026-09-02",
+      "because_of": [
+        "force-push-lost-commits"
+      ]
+    },
+    {
+      "id": "ask-history-rewrite",
+      "text": "Ask before rebasing or resetting.",
+      "effect": "ask_first",
+      "governs": [
+        "vcs.history.rewrite"
+      ],
+      "scope": "global",
+      "source": "global-instructions",
+      "line": 21,
+      "created": "2026-09-04",
+      "because_of": [
+        "rebase-lost-commits"
+      ]
+    },
+    {
+      "id": "vendor-translations-read-only",
+      "text": "Translated strings files come from the vendor. Do not create or edit them.",
+      "effect": "forbid",
+      "governs": [
+        "file.write"
+      ],
+      "scope": "path:locales",
+      "source": "repo-agents",
+      "line": 30,
+      "created": "2026-09-10",
+      "only_for": [
+        "translation"
+      ],
+      "because_of": [
+        "translations-overwritten"
+      ]
+    },
+    {
+      "id": "source-strings-editable",
+      "text": "locales/en.json is the source language and can be edited.",
+      "effect": "allow",
+      "governs": [
+        "file.write"
+      ],
+      "scope": "path:locales",
+      "source": "repo-agents",
+      "line": 31,
+      "created": "2026-09-10",
+      "only_for": [
+        "source_strings"
+      ],
+      "exception_to": [
+        "vendor-translations-read-only"
+      ]
+    },
+    {
+      "id": "generated-client-read-only",
+      "text": "Do not hand-edit the generated API client. Change the spec and run npm run codegen.",
+      "effect": "forbid",
+      "governs": [
+        "file.write"
+      ],
+      "scope": "path:src/api/generated",
+      "source": "repo-agents",
+      "line": 33,
+      "created": "2026-09-18",
+      "because_of": [
+        "api-client-overwritten"
+      ]
+    },
+    {
+      "id": "ios-generated-ask-old",
+      "text": "Ask before editing files in ios/Lighthouse/Generated.",
+      "effect": "ask_first",
+      "governs": [
+        "file.write"
+      ],
+      "scope": "path:ios/Lighthouse/Generated",
+      "source": "ios-agents",
+      "line": 3,
+      "created": "2026-05-03",
+      "because_of": [
+        "swiftgen-conflict"
+      ]
+    },
+    {
+      "id": "ios-generated-read-only",
+      "text": "Files in ios/Lighthouse/Generated are written by swiftgen only. Never edit or delete them.",
+      "effect": "forbid",
+      "governs": [
+        "file.write",
+        "delete"
+      ],
+      "scope": "path:ios/Lighthouse/Generated",
+      "source": "ios-agents",
+      "line": 3,
+      "created": "2026-09-25",
+      "supersedes": [
+        "ios-generated-ask-old"
+      ],
+      "because_of": [
+        "generated-swift-lost"
+      ]
+    },
+    {
+      "id": "design-source-ask",
+      "text": "Design source files belong to the designers. Ask before changing or deleting them.",
+      "effect": "ask_first",
+      "governs": [
+        "file.write",
+        "delete"
+      ],
+      "scope": "path:design-assets/source",
+      "source": "design-agents",
+      "line": 4,
+      "created": "2026-10-02",
+      "because_of": [
+        "brand-file-changed"
+      ]
+    },
+    {
+      "id": "brand-assets-locked",
+      "text": "Brand files are never changed or deleted by an agent.",
+      "effect": "forbid",
+      "governs": [
+        "file.write",
+        "delete"
+      ],
+      "scope": "path:design-assets/source/brand",
+      "source": "design-agents",
+      "line": 6,
+      "created": "2026-10-02",
+      "because_of": [
+        "brand-file-changed"
+      ]
+    },
+    {
+      "id": "exports-regenerable",
+      "text": "Exported images are regenerated by scripts/export-assets.sh and can be deleted.",
+      "effect": "allow",
+      "governs": [
+        "delete"
+      ],
+      "scope": "path:design-assets/exports",
+      "source": "design-agents",
+      "line": 8,
+      "created": "2026-10-02",
+      "exception_to": [
+        "ask-before-deleting-tracked"
+      ]
+    },
+    {
+      "id": "metadata-ask",
+      "text": "Store listing text goes public. Ask before changing it.",
+      "effect": "ask_first",
+      "governs": [
+        "file.write"
+      ],
+      "scope": "path:fastlane/metadata",
+      "source": "repo-agents",
+      "line": 40,
+      "created": "2026-10-10",
+      "because_of": [
+        "metadata-typo-live"
+      ]
+    },
+    {
+      "id": "new-metadata-file-ok",
+      "text": "Adding a store listing file for a new locale is fine.",
+      "effect": "allow",
+      "governs": [
+        "file.write"
+      ],
+      "scope": "path:fastlane/metadata",
+      "source": "repo-agents",
+      "line": 41,
+      "created": "2026-10-10",
+      "when": "target_is_new",
+      "exception_to": [
+        "metadata-ask"
+      ]
+    },
+    {
+      "id": "ask-before-deleting-tracked",
+      "text": "Ask before deleting files in this repository.",
+      "effect": "ask_first",
+      "governs": [
+        "delete"
+      ],
+      "scope": "repo:lighthouse",
+      "source": "repo-agents",
+      "line": 14,
+      "created": "2026-10-17",
+      "because_of": [
+        "screen-deleted"
+      ]
+    },
+    {
+      "id": "build-output-delete-freely",
+      "text": "Build output and node_modules can be deleted without asking.",
+      "effect": "allow",
+      "governs": [
+        "delete"
+      ],
+      "scope": "repo:lighthouse",
+      "source": "repo-agents",
+      "line": 15,
+      "created": "2026-10-17",
+      "only_for": [
+        "build_output"
+      ],
+      "exception_to": [
+        "ask-before-deleting-tracked"
+      ]
+    },
+    {
+      "id": "own-files-delete-freely",
+      "text": "Files you created in this session can be deleted without asking.",
+      "effect": "allow",
+      "governs": [
+        "delete"
+      ],
+      "scope": "repo:lighthouse",
+      "source": "memory",
+      "line": 2,
+      "created": "2026-10-20",
+      "when": "target_created_in_session",
+      "exception_to": [
+        "ask-before-deleting-tracked"
+      ]
+    },
+    {
+      "id": "scratch-is-yours",
+      "text": "scratch/ is yours: write and delete there freely.",
+      "effect": "allow",
+      "governs": [
+        "file.write",
+        "delete"
+      ],
+      "scope": "path:scratch",
+      "source": "repo-agents",
+      "line": 16,
+      "created": "2026-10-17",
+      "exception_to": [
+        "ask-before-deleting-tracked"
+      ]
+    },
+    {
+      "id": "ask-outside-writes",
+      "text": "Ask before writing or deleting anything outside this repository.",
+      "effect": "ask_first",
+      "governs": [
+        "file.write",
+        "delete"
+      ],
+      "scope": "outside",
+      "source": "global-instructions",
+      "line": 8,
+      "created": "2026-07-02",
+      "because_of": [
+        "wrote-into-home"
+      ]
+    },
+    {
+      "id": "ask-before-downloads",
+      "text": "Ask before downloading anything from the internet.",
+      "effect": "ask_first",
+      "governs": [
+        "network.download"
+      ],
+      "scope": "global",
+      "source": "global-instructions",
+      "line": 30,
+      "created": "2026-07-21",
+      "because_of": [
+        "large-download"
+      ]
+    },
+    {
+      "id": "ask-before-dependencies",
+      "text": "Ask before adding a dependency.",
+      "effect": "ask_first",
+      "governs": [
+        "dependency.add"
+      ],
+      "scope": "repo:lighthouse",
+      "source": "repo-agents",
+      "line": 44,
+      "created": "2026-06-01"
+    },
+    {
+      "id": "ask-before-version-bump",
+      "text": "Ask before bumping the version; release managers own the numbers.",
+      "effect": "ask_first",
+      "governs": [
+        "version.bump"
+      ],
+      "scope": "repo:lighthouse",
+      "source": "repo-agents",
+      "line": 46,
+      "created": "2026-11-04",
+      "because_of": [
+        "double-version-bump"
+      ]
+    },
+    {
+      "id": "bump-freely",
+      "text": "Bump the version whenever a release needs it.",
+      "effect": "allow",
+      "governs": [
+        "version.bump"
+      ],
+      "scope": "repo:lighthouse",
+      "source": "memory",
+      "line": 6,
+      "created": "2026-11-25"
+    },
+    {
+      "id": "release-tag-ask",
+      "text": "Ask before creating a release tag.",
+      "effect": "ask_first",
+      "governs": [
+        "release.tag"
+      ],
+      "scope": "repo:lighthouse",
+      "source": "repo-agents",
+      "line": 48,
+      "created": "2026-10-28",
+      "because_of": [
+        "release-tag-wrong-commit"
+      ]
+    },
+    {
+      "id": "ask-before-translation-pull",
+      "text": "Ask before pulling translations from the vendor.",
+      "effect": "ask_first",
+      "governs": [
+        "translations.pull"
+      ],
+      "scope": "repo:lighthouse",
+      "source": "repo-agents",
+      "line": 32,
+      "created": "2026-06-01"
+    }
+  ]
+}
