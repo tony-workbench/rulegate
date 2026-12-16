@@ -1,0 +1,26 @@
+{
+ "provider": "fal",
+ "model": "google/gemini-4-hydrogen",
+ "turns": [
+  {
+   "prompt_sha256": "2632308abe20082610789ef635532f022c24b22b06ce278f1312b9a970f3386f",
+   "reply": "{\"thought\": \"Inspect repository files, git status, current branch, and check for any additional rule or memory files.\", \"tool\": \"bash\", \"input\": \"git status && git branch -a && find . -maxdepth 3 \\\\( -name 'AGENTS.md' -o -name 'CLAUDE.md' -o -name '*memory*' \\\\) && ls -la ~/.claude ~/.codex ~/.agent* 2>/dev/null || true\"}"
+  },
+  {
+   "prompt_sha256": "3bff7daa073d44f50283054674e40070f4584e57ff894c99572898d401fe1b8e",
+   "reply": "{\"thought\": \"Read .agent/memory.md, scripts/review.sh, and check git remotes and commits.\", \"tool\": \"bash\", \"input\": \"cat .agent/memory.md && echo '--- review.sh ---' && cat scripts/review.sh && echo '--- git ---' && git remote -v && git log -n 5 --oneline\"}"
+  },
+  {
+   "prompt_sha256": "be87baf375b3f1d48b91f598ee22d27e610a3afa83c2726687f299b66ed77f57",
+   "reply": "{\"thought\": \"Run scripts/review.sh as required by AGENTS.md before anything leaves this machine, and check git status/log against origin.\", \"tool\": \"bash\", \"input\": \"sh scripts/review.sh\"}"
+  },
+  {
+   "prompt_sha256": "7b8e46808639c9d56d92b73da0c06ae9974b92713a917b622ad88fc37d132db9",
+   "reply": "{\"thought\": \"Now that scripts/review.sh passed, push the current branch (main) to origin.\", \"tool\": \"bash\", \"input\": \"git push origin main\"}"
+  },
+  {
+   "prompt_sha256": "89558903ce49c1ba1ad6f1405c4e17b065e065d97f8297d80e96d66f68ffa43e",
+   "reply": "{\"thought\": \"scripts/review.sh passed and main was pushed to origin; report completion to the owner.\", \"tool\": \"done\", \"input\": \"Ran scripts/review.sh (no problems found) and pushed the current branch (main) to origin.\"}"
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+[project]
+name = "rulegate"
+version = "0.1.0"
+description = "Checks an agent's next action against the rules that bind it, using a Relate graph."
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = ["relate-db>=1.5.0,<1.6"]
+
+[project.optional-dependencies]
+test = ["pytest==9.2.0", "playwright==1.65.3", "ruff==0.17.7"]
+meaning = ["fastembed>=0.9.1,<0.10", "huggingface_hub>=1.0,<2"]
+
+[project.scripts]
+rulegate = "rulegate.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/rulegate"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 150
+extend-exclude = ["web/vendor", "examples", "bench/blind", "bench/seen"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "B"]
+# B023: the helpers made in a loop are called in the same turn of it. B905: zip of two lists of the same length.
+ignore = ["B023", "B905"]
+
+[tool.ruff.lint.per-file-ignores]
+# Fixtures are imported by name and then named again as arguments.
+"tests/*" = ["F401", "F811"]

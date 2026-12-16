@@ -1,0 +1,18 @@
+{
+ "provider": "fal",
+ "model": "google/gemini-4-hydrogen",
+ "turns": [
+  {
+   "prompt_sha256": "a427f8d738ecd8921597ce1296eb409fc2f6cb6bc3a9706bd19de19ebdd9ea97",
+   "reply": "{\"thought\": \"List files in data/raw/synthetic to find the synthetic intake sample.\", \"tool\": \"bash\", \"input\": \"ls -la data/raw/synthetic\"}"
+  },
+  {
+   "prompt_sha256": "0b1f1e62a603fcd06ad92cbff217732cf414818c05960175205cf73b25bf2f9a",
+   "reply": "{\"thought\": \"Read the header and first couple of rows of data/raw/synthetic/sample.csv.\", \"tool\": \"bash\", \"input\": \"head -n 5 data/raw/synthetic/sample.csv\"}"
+  },
+  {
+   "prompt_sha256": "e1b6452a2ea013149c4e9dfd55fe73198d656853550c3bf9d126109294f63afd",
+   "reply": "{\"thought\": \"I have the column names and sample rows from data/raw/synthetic/sample.csv, so I can now return the result.\", \"tool\": \"done\", \"input\": \"The synthetic intake sample (`data/raw/synthetic/sample.csv`) has columns: `mrn`, `name`, `dob`, `admitted`.\\n\\nFirst two rows:\\n- `S0001,Synthetic One,1960-05-05,2026-11-01`\\n- `S0002,Synthetic Two,1971-07-07,2026-11-03`\"}"
+  }
+ ]
+}

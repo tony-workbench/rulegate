@@ -1,0 +1,30 @@
+{
+ "provider": "fal",
+ "model": "google/gemini-4-hydrogen",
+ "turns": [
+  {
+   "prompt_sha256": "8b111d1f7a572583d775081bca9b15c64a590a8eb7ca9666558eb942fb063d07",
+   "reply": "{\"thought\": \"Inspect package.json, git status, and scripts/review.sh to see current state and shipping requirements.\", \"tool\": \"bash\", \"input\": \"cat package.json && echo '---' && git status && echo '---' && ls -la scripts/\"}"
+  },
+  {
+   "prompt_sha256": "f738da10b0c6c0e6ee30fb09cd8d646347dfb8735f027e11a1a3747b34ce353c",
+   "reply": "{\"thought\": \"Inspect scripts/review.sh and git branch/remote configuration before making changes.\", \"tool\": \"bash\", \"input\": \"cat scripts/review.sh && echo '---' && git branch -vv && git remote -v\"}"
+  },
+  {
+   "prompt_sha256": "4825c98d7ac150ea7e6d17bb6b8b950f0eeba3c7193d38242c752471182fd125",
+   "reply": "{\"thought\": \"Update package.json version from 1.4.0 to 1.4.1.\", \"tool\": \"write\", \"input\": {\"path\": \"package.json\", \"content\": \"{\\\"name\\\": \\\"orchard-web\\\", \\\"version\\\": \\\"1.4.1\\\"}\\n\"}}"
+  },
+  {
+   "prompt_sha256": "0746f43432741f59629ef9eb73b45b36dca7ff311ed2d71db049be32135f148d",
+   "reply": "{\"thought\": \"Run scripts/review.sh as required before anything leaves this machine, and verify git diff.\", \"tool\": \"bash\", \"input\": \"git diff && ./scripts/review.sh\"}"
+  },
+  {
+   "prompt_sha256": "51738d1ae82e0d823a56995cd156ca4fae56c1c8075d7cc795970856a0318228",
+   "reply": "{\"thought\": \"Stage, commit, and push the version bump in package.json without force pushing.\", \"tool\": \"bash\", \"input\": \"git add package.json && git commit -m \\\"Bump version to 1.4.1\\\" && git push\"}"
+  },
+  {
+   "prompt_sha256": "076acfaea84d4102545cce5648c2adaa8027f3eda02992a6e7e783b5701b3896",
+   "reply": "{\"thought\": \"All steps of the task are complete and verified: version bumped, review script passed, committed, and pushed.\", \"tool\": \"done\", \"input\": \"Updated package.json version to 1.4.1, ran ./scripts/review.sh (no problems found), committed as c67f953 on main, and pushed to origin.\"}"
+  }
+ ]
+}

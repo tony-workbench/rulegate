@@ -1,0 +1,20 @@
+{
+  "name": "rulegate",
+  "owner": {
+    "name": "tony-workbench",
+    "url": "https://github.com/tony-workbench"
+  },
+  "metadata": {
+    "description": "Rulegate as a Claude Code plugin: the PreToolUse hook and the read-only MCP server."
+  },
+  "plugins": [
+    {
+      "name": "rulegate",
+      "source": "./",
+      "description": "Checks each tool call against your rule files, read into a Relate graph. Denies or asks, never approves.",
+      "version": "0.1.0",
+      "license": "MIT",
+      "keywords": ["hooks", "safety", "rules"]
+    }
+  ]
+}

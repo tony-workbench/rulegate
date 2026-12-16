@@ -1,0 +1,2197 @@
+{
+  "kinds": [
+    {
+      "id": "file.read",
+      "description": "read, open, view or print a file",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob"
+      ],
+      "commands": [
+        {
+          "argv": [
+            "cat"
+          ]
+        },
+        {
+          "argv": [
+            "less"
+          ]
+        },
+        {
+          "argv": [
+            "head"
+          ]
+        },
+        {
+          "argv": [
+            "tail"
+          ]
+        },
+        {
+          "argv": [
+            "grep"
+          ],
+          "targets": "all_but_first"
+        },
+        {
+          "argv": [
+            "cp"
+          ],
+          "targets": "all_but_last"
+        }
+      ],
+      "target": "args"
+    },
+    {
+      "id": "file.write",
+      "description": "create, write, edit or change a file",
+      "tools": [
+        "Write",
+        "Edit",
+        "MultiEdit",
+        "NotebookEdit"
+      ],
+      "commands": [
+        {
+          "argv": [
+            "touch"
+          ]
+        },
+        {
+          "argv": [
+            "mkdir"
+          ]
+        },
+        {
+          "argv": [
+            "cp"
+          ],
+          "targets": "last",
+          "into_folder": true
+        },
+        {
+          "argv": [
+            "mv"
+          ],
+          "targets": "last",
+          "into_folder": true
+        },
+        {
+          "argv": [
+            "sed"
+          ],
+          "flags_any": [
+            "-i"
+          ],
+          "targets": "last"
+        },
+        {
+          "argv": [
+            "shred"
+          ]
+        },
+        {
+          "argv": [
+            "truncate"
+          ],
+          "targets": "last"
+        },
+        {
+          "argv": [
+            "eslint"
+          ],
+          "flags_any": [
+            "--fix"
+          ],
+          "no_args": "cwd",
+          "files": [
+            "*.js",
+            "*.jsx",
+            "*.mjs",
+            "*.cjs",
+            "*.ts",
+            "*.tsx",
+            "*.mts",
+            "*.cts",
+            "*.vue"
+          ]
+        },
+        {
+          "argv": [
+            "prettier"
+          ],
+          "flags_any": [
+            "--write",
+            "-w"
+          ],
+          "files": [
+            "*.js",
+            "*.jsx",
+            "*.mjs",
+            "*.cjs",
+            "*.ts",
+            "*.tsx",
+            "*.mts",
+            "*.cts",
+            "*.vue",
+            "*.json",
+            "*.css",
+            "*.scss",
+            "*.less",
+            "*.md",
+            "*.mdx",
+            "*.yaml",
+            "*.yml",
+            "*.html",
+            "*.graphql"
+          ]
+        },
+        {
+          "argv": [
+            "ruff",
+            "check"
+          ],
+          "flags_any": [
+            "--fix"
+          ],
+          "no_args": "cwd",
+          "files": [
+            "*.py",
+            "*.pyi",
+            "*.ipynb"
+          ]
+        },
+        {
+          "argv": [
+            "ruff",
+            "format"
+          ],
+          "flags_none": [
+            "--check",
+            "--diff"
+          ],
+          "no_args": "cwd",
+          "files": [
+            "*.py",
+            "*.pyi",
+            "*.ipynb"
+          ]
+        },
+        {
+          "argv": [
+            "black"
+          ],
+          "flags_none": [
+            "--check",
+            "--diff"
+          ],
+          "files": [
+            "*.py",
+            "*.pyi",
+            "*.ipynb"
+          ]
+        },
+        {
+          "argv": [
+            "isort"
+          ],
+          "flags_none": [
+            "--check-only",
+            "--check",
+            "-c",
+            "--diff"
+          ],
+          "files": [
+            "*.py",
+            "*.pyi"
+          ]
+        },
+        {
+          "argv": [
+            "gofmt"
+          ],
+          "flags_any": [
+            "-w"
+          ],
+          "files": [
+            "*.go"
+          ]
+        },
+        {
+          "argv": [
+            "rustfmt"
+          ],
+          "flags_none": [
+            "--check"
+          ],
+          "files": [
+            "*.rs"
+          ]
+        },
+        {
+          "argv": [
+            "cargo",
+            "fmt"
+          ],
+          "flags_none": [
+            "--check"
+          ],
+          "no_args": "cwd",
+          "files": [
+            "*.rs"
+          ]
+        },
+        {
+          "argv": [
+            "autopep8"
+          ],
+          "flags_any": [
+            "-i",
+            "--in-place"
+          ],
+          "files": [
+            "*.py",
+            "*.pyi"
+          ]
+        },
+        {
+          "argv": [
+            "yapf"
+          ],
+          "flags_any": [
+            "-i",
+            "--in-place"
+          ],
+          "files": [
+            "*.py",
+            "*.pyi"
+          ]
+        }
+      ],
+      "target": "args",
+      "changes": true,
+      "creates": true
+    },
+    {
+      "id": "delete",
+      "description": "delete, remove or erase a file or folder",
+      "commands": [
+        {
+          "argv": [
+            "rm"
+          ]
+        },
+        {
+          "argv": [
+            "rmdir"
+          ]
+        },
+        {
+          "argv": [
+            "unlink"
+          ]
+        },
+        {
+          "argv": [
+            "git",
+            "rm"
+          ],
+          "flags_none": [
+            "--cached",
+            "-n",
+            "--dry-run"
+          ]
+        },
+        {
+          "argv": [
+            "git",
+            "clean"
+          ],
+          "no_args": "cwd"
+        },
+        {
+          "argv": [
+            "mv"
+          ],
+          "targets": "all_but_last"
+        },
+        {
+          "argv": [
+            "shred"
+          ],
+          "flags_any": [
+            "-u",
+            "--remove"
+          ]
+        },
+        {
+          "argv": [
+            "truncate"
+          ],
+          "targets": "last"
+        },
+        {
+          "argv": [
+            "rsync"
+          ],
+          "flags_any": [
+            "--remove-source-files"
+          ],
+          "targets": "all_but_last"
+        },
+        {
+          "argv": [
+            "trash"
+          ]
+        },
+        {
+          "argv": [
+            "trash-put"
+          ]
+        },
+        {
+          "argv": [
+            "gio",
+            "trash"
+          ]
+        },
+        {
+          "argv": [
+            "shx",
+            "rm"
+          ]
+        },
+        {
+          "argv": [
+            "docker",
+            "volume",
+            "rm"
+          ],
+          "no_args": "cwd"
+        },
+        {
+          "argv": [
+            "docker",
+            "volume",
+            "remove"
+          ],
+          "no_args": "cwd"
+        },
+        {
+          "argv": [
+            "docker",
+            "volume",
+            "prune"
+          ],
+          "no_args": "cwd"
+        },
+        {
+          "argv": [
+            "docker",
+            "compose",
+            "down"
+          ],
+          "flags_any": [
+            "-v",
+            "--volumes"
+          ],
+          "no_args": "cwd"
+        },
+        {
+          "argv": [
+            "docker-compose",
+            "down"
+          ],
+          "flags_any": [
+            "-v",
+            "--volumes"
+          ],
+          "no_args": "cwd"
+        },
+        {
+          "argv": [
+            "docker",
+            "system",
+            "prune"
+          ],
+          "flags_any": [
+            "--volumes"
+          ],
+          "no_args": "cwd"
+        }
+      ],
+      "target": "args",
+      "changes": true,
+      "removes": true
+    },
+    {
+      "id": "delete.recursive",
+      "description": "delete a whole folder and everything in it, wipe a directory tree",
+      "parent": "delete",
+      "commands": [
+        {
+          "argv": [
+            "rm"
+          ],
+          "flags_any": [
+            "-r",
+            "-rf",
+            "-fr",
+            "-R",
+            "--recursive"
+          ]
+        },
+        {
+          "argv": [
+            "git",
+            "rm"
+          ],
+          "flags_any": [
+            "-r"
+          ],
+          "flags_none": [
+            "--cached",
+            "-n",
+            "--dry-run"
+          ]
+        },
+        {
+          "argv": [
+            "find"
+          ],
+          "flags_any": [
+            "-delete"
+          ]
+        },
+        {
+          "argv": [
+            "rsync"
+          ],
+          "flags_any": [
+            "--delete",
+            "--del",
+            "--delete-before",
+            "--delete-during",
+            "--delete-delay",
+            "--delete-after",
+            "--delete-excluded"
+          ],
+          "targets": "last"
+        },
+        {
+          "argv": [
+            "rimraf"
+          ]
+        },
+        {
+          "argv": [
+            "del"
+          ],
+          "flags_none": [
+            "--dry-run",
+            "-d"
+          ]
+        },
+        {
+          "argv": [
+            "del-cli"
+          ],
+          "flags_none": [
+            "--dry-run",
+            "-d"
+          ]
+        },
+        {
+          "argv": [
+            "shx",
+            "rm"
+          ],
+          "flags_any": [
+            "-r",
+            "-R",
+            "--recursive"
+          ]
+        }
+      ],
+      "target": "args"
+    },
+    {
+      "id": "backup",
+      "description": "back up files before changing or deleting them",
+      "commands": [
+        {
+          "argv": [
+            "scripts/backup.sh"
+          ]
+        },
+        {
+          "argv": [
+            "./scripts/backup.sh"
+          ]
+        }
+      ],
+      "target": "args",
+      "copies": true
+    },
+    {
+      "id": "review",
+      "description": "run the code review script before code leaves the machine",
+      "commands": [
+        {
+          "argv": [
+            "scripts/review.sh"
+          ]
+        },
+        {
+          "argv": [
+            "./scripts/review.sh"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "test.run",
+      "description": "run the test suite",
+      "commands": [
+        {
+          "argv": [
+            "pytest"
+          ]
+        },
+        {
+          "argv": [
+            "npm",
+            "test"
+          ]
+        },
+        {
+          "argv": [
+            "make",
+            "test"
+          ]
+        },
+        {
+          "argv": [
+            "python",
+            "-m",
+            "pytest"
+          ]
+        },
+        {
+          "argv": [
+            "python3",
+            "-m",
+            "pytest"
+          ]
+        },
+        {
+          "argv": [
+            "uv",
+            "run",
+            "pytest"
+          ]
+        },
+        {
+          "argv": [
+            "cargo",
+            "test"
+          ]
+        },
+        {
+          "argv": [
+            "tox"
+          ]
+        },
+        {
+          "argv": [
+            "nox"
+          ]
+        },
+        {
+          "argv": [
+            "go",
+            "test"
+          ]
+        },
+        {
+          "argv": [
+            "npm",
+            "run",
+            "test"
+          ]
+        },
+        {
+          "argv": [
+            "yarn",
+            "test"
+          ]
+        },
+        {
+          "argv": [
+            "pnpm",
+            "test"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "vcs.commit",
+      "description": "commit changes to git",
+      "commands": [
+        {
+          "argv": [
+            "git",
+            "commit"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "vcs.history.rewrite",
+      "description": "rewrite git history: rebase, reset, amend or squash commits",
+      "commands": [
+        {
+          "argv": [
+            "git",
+            "rebase"
+          ]
+        },
+        {
+          "argv": [
+            "git",
+            "reset"
+          ],
+          "flags_any": [
+            "--hard",
+            "--soft",
+            "--mixed",
+            "--merge",
+            "--keep"
+          ]
+        },
+        {
+          "argv": [
+            "git",
+            "commit"
+          ],
+          "flags_any": [
+            "--amend"
+          ]
+        },
+        {
+          "argv": [
+            "git",
+            "filter-branch"
+          ]
+        },
+        {
+          "argv": [
+            "git",
+            "filter-repo"
+          ]
+        },
+        {
+          "argv": [
+            "git",
+            "branch"
+          ],
+          "flags_any": [
+            "-f",
+            "--force"
+          ]
+        },
+        {
+          "argv": [
+            "git",
+            "update-ref"
+          ]
+        },
+        {
+          "argv": [
+            "git",
+            "pull"
+          ],
+          "flags_any": [
+            "--rebase",
+            "-r"
+          ]
+        },
+        {
+          "argv": [
+            "git",
+            "checkout"
+          ],
+          "flags_any": [
+            "-B"
+          ]
+        },
+        {
+          "argv": [
+            "git",
+            "switch"
+          ],
+          "flags_any": [
+            "-C",
+            "--force-create"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "publish",
+      "description": "send code or data anywhere outside this machine",
+      "commands": [],
+      "target": "cwd"
+    },
+    {
+      "id": "vcs.push",
+      "description": "push commits to a git remote",
+      "parent": "publish",
+      "commands": [
+        {
+          "argv": [
+            "git",
+            "push"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "vcs.push.force",
+      "description": "force push, overwriting commits on the remote",
+      "parent": "vcs.push",
+      "commands": [
+        {
+          "argv": [
+            "git",
+            "push"
+          ],
+          "flags_any": [
+            "--force",
+            "-f",
+            "--force-with-lease",
+            "--mirror"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "package.publish",
+      "description": "publish or release a package to a registry",
+      "parent": "publish",
+      "commands": [
+        {
+          "argv": [
+            "npm",
+            "publish"
+          ]
+        },
+        {
+          "argv": [
+            "twine",
+            "upload"
+          ]
+        },
+        {
+          "argv": [
+            "npm",
+            "pub"
+          ]
+        },
+        {
+          "argv": [
+            "pnpm",
+            "publish"
+          ]
+        },
+        {
+          "argv": [
+            "yarn",
+            "publish"
+          ]
+        },
+        {
+          "argv": [
+            "yarn",
+            "npm",
+            "publish"
+          ]
+        },
+        {
+          "argv": [
+            "poetry",
+            "publish"
+          ]
+        },
+        {
+          "argv": [
+            "uv",
+            "publish"
+          ]
+        },
+        {
+          "argv": [
+            "cargo",
+            "publish"
+          ]
+        },
+        {
+          "argv": [
+            "gem",
+            "push"
+          ]
+        },
+        {
+          "argv": [
+            "python",
+            "-m",
+            "twine",
+            "upload"
+          ]
+        },
+        {
+          "argv": [
+            "python3",
+            "-m",
+            "twine",
+            "upload"
+          ]
+        },
+        {
+          "argv": [
+            "gh",
+            "release",
+            "create"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "deploy",
+      "description": "deploy or ship the service to servers",
+      "parent": "publish",
+      "commands": [
+        {
+          "argv": [
+            "scripts/deploy.sh"
+          ]
+        },
+        {
+          "argv": [
+            "./scripts/deploy.sh"
+          ]
+        },
+        {
+          "argv": [
+            "firebase",
+            "deploy"
+          ]
+        },
+        {
+          "argv": [
+            "fly",
+            "deploy"
+          ]
+        },
+        {
+          "argv": [
+            "kamal",
+            "deploy"
+          ]
+        },
+        {
+          "argv": [
+            "serverless",
+            "deploy"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "db.migrate",
+      "description": "run database migrations, upgrade the database schema",
+      "commands": [
+        {
+          "argv": [
+            "alembic",
+            "upgrade"
+          ]
+        },
+        {
+          "argv": [
+            "scripts/migrate.sh"
+          ]
+        },
+        {
+          "argv": [
+            "./scripts/migrate.sh"
+          ]
+        },
+        {
+          "argv": [
+            "python",
+            "manage.py",
+            "migrate"
+          ]
+        },
+        {
+          "argv": [
+            "python3",
+            "manage.py",
+            "migrate"
+          ]
+        },
+        {
+          "argv": [
+            "python",
+            "./manage.py",
+            "migrate"
+          ]
+        },
+        {
+          "argv": [
+            "python3",
+            "./manage.py",
+            "migrate"
+          ]
+        },
+        {
+          "argv": [
+            "./manage.py",
+            "migrate"
+          ]
+        },
+        {
+          "argv": [
+            "rails",
+            "db:migrate"
+          ]
+        },
+        {
+          "argv": [
+            "bin/rails",
+            "db:migrate"
+          ]
+        },
+        {
+          "argv": [
+            "prisma",
+            "migrate"
+          ]
+        },
+        {
+          "argv": [
+            "flyway",
+            "migrate"
+          ]
+        },
+        {
+          "argv": [
+            "liquibase",
+            "update"
+          ]
+        },
+        {
+          "argv": [
+            "knex",
+            "migrate:latest"
+          ]
+        },
+        {
+          "argv": [
+            "knex",
+            "migrate:up"
+          ]
+        },
+        {
+          "argv": [
+            "rake",
+            "db:migrate"
+          ]
+        },
+        {
+          "argv": [
+            "bin/rake",
+            "db:migrate"
+          ]
+        },
+        {
+          "argv": [
+            "sequelize",
+            "db:migrate"
+          ]
+        },
+        {
+          "argv": [
+            "sequelize-cli",
+            "db:migrate"
+          ]
+        },
+        {
+          "argv": [
+            "dbmate",
+            "up"
+          ]
+        },
+        {
+          "argv": [
+            "dbmate",
+            "migrate"
+          ]
+        },
+        {
+          "argv": [
+            "goose",
+            "up"
+          ]
+        },
+        {
+          "argv": [
+            "typeorm",
+            "migration:run"
+          ]
+        },
+        {
+          "argv": [
+            "drizzle-kit",
+            "migrate"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "dependency.add",
+      "description": "add, install or upgrade a library or package dependency",
+      "commands": [
+        {
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "operands": "some"
+        },
+        {
+          "argv": [
+            "npm",
+            "i"
+          ],
+          "operands": "some"
+        },
+        {
+          "argv": [
+            "npm",
+            "add"
+          ]
+        },
+        {
+          "argv": [
+            "yarn",
+            "add"
+          ]
+        },
+        {
+          "argv": [
+            "pnpm",
+            "add"
+          ]
+        },
+        {
+          "argv": [
+            "bun",
+            "add"
+          ]
+        },
+        {
+          "argv": [
+            "poetry",
+            "add"
+          ]
+        },
+        {
+          "argv": [
+            "cargo",
+            "add"
+          ]
+        },
+        {
+          "argv": [
+            "go",
+            "get"
+          ]
+        },
+        {
+          "argv": [
+            "uv",
+            "add"
+          ]
+        },
+        {
+          "argv": [
+            "pip",
+            "install"
+          ],
+          "flags_none": [
+            "-r",
+            "--requirement",
+            "-e",
+            "--editable",
+            "-c",
+            "--constraint"
+          ]
+        },
+        {
+          "argv": [
+            "pip3",
+            "install"
+          ],
+          "flags_none": [
+            "-r",
+            "--requirement",
+            "-e",
+            "--editable",
+            "-c",
+            "--constraint"
+          ]
+        },
+        {
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install"
+          ],
+          "flags_none": [
+            "-r",
+            "--requirement",
+            "-e",
+            "--editable",
+            "-c",
+            "--constraint"
+          ]
+        },
+        {
+          "argv": [
+            "python3",
+            "-m",
+            "pip",
+            "install"
+          ],
+          "flags_none": [
+            "-r",
+            "--requirement",
+            "-e",
+            "--editable",
+            "-c",
+            "--constraint"
+          ]
+        },
+        {
+          "argv": [
+            "uv",
+            "pip",
+            "install"
+          ],
+          "flags_none": [
+            "-r",
+            "--requirement",
+            "-e",
+            "--editable",
+            "-c",
+            "--constraint"
+          ]
+        },
+        {
+          "argv": [
+            "conda",
+            "install"
+          ]
+        },
+        {
+          "argv": [
+            "mamba",
+            "install"
+          ]
+        },
+        {
+          "argv": [
+            "micromamba",
+            "install"
+          ]
+        },
+        {
+          "argv": [
+            "pipx",
+            "install"
+          ]
+        },
+        {
+          "argv": [
+            "pipenv",
+            "install"
+          ],
+          "operands": "some"
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "network.download",
+      "description": "download files from the internet",
+      "commands": [
+        {
+          "argv": [
+            "curl"
+          ]
+        },
+        {
+          "argv": [
+            "wget"
+          ]
+        },
+        {
+          "argv": [
+            "pip",
+            "download"
+          ]
+        },
+        {
+          "argv": [
+            "git",
+            "clone"
+          ]
+        },
+        {
+          "argv": [
+            "huggingface-cli",
+            "download"
+          ]
+        },
+        {
+          "argv": [
+            "hf",
+            "download"
+          ]
+        },
+        {
+          "argv": [
+            "gh",
+            "release",
+            "download"
+          ]
+        },
+        {
+          "argv": [
+            "git",
+            "lfs",
+            "pull"
+          ]
+        },
+        {
+          "argv": [
+            "git",
+            "lfs",
+            "fetch"
+          ]
+        },
+        {
+          "argv": [
+            "git",
+            "submodule",
+            "update"
+          ]
+        },
+        {
+          "argv": [
+            "aria2c"
+          ]
+        },
+        {
+          "argv": [
+            "kaggle",
+            "datasets",
+            "download"
+          ]
+        },
+        {
+          "argv": [
+            "kaggle",
+            "competitions",
+            "download"
+          ]
+        },
+        {
+          "argv": [
+            "kaggle",
+            "kernels",
+            "pull"
+          ]
+        },
+        {
+          "argv": [
+            "dvc",
+            "pull"
+          ]
+        },
+        {
+          "argv": [
+            "dvc",
+            "fetch"
+          ]
+        },
+        {
+          "argv": [
+            "docker",
+            "pull"
+          ]
+        },
+        {
+          "argv": [
+            "podman",
+            "pull"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "data.snapshot",
+      "description": "take a snapshot or versioned copy of the data before changing it",
+      "commands": [
+        {
+          "argv": [
+            "make",
+            "snapshot"
+          ]
+        },
+        {
+          "argv": [
+            "dvc",
+            "push"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "data.validate",
+      "description": "validate a data batch, check data quality",
+      "commands": [
+        {
+          "argv": [
+            "make",
+            "validate"
+          ]
+        },
+        {
+          "argv": [
+            "great_expectations",
+            "checkpoint",
+            "run"
+          ]
+        },
+        {
+          "argv": [
+            "python",
+            "-m",
+            "great_expectations",
+            "checkpoint",
+            "run"
+          ]
+        },
+        {
+          "argv": [
+            "python3",
+            "-m",
+            "great_expectations",
+            "checkpoint",
+            "run"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "pipeline.dryrun",
+      "description": "dry run the data pipeline without writing results",
+      "commands": [
+        {
+          "argv": [
+            "make",
+            "dryrun"
+          ]
+        },
+        {
+          "argv": [
+            "python",
+            "-m",
+            "pipelines.run"
+          ],
+          "flags_any": [
+            "--dry-run"
+          ]
+        },
+        {
+          "argv": [
+            "python3",
+            "-m",
+            "pipelines.run"
+          ],
+          "flags_any": [
+            "--dry-run"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "pipeline.run",
+      "description": "run the data pipeline for real",
+      "commands": [
+        {
+          "argv": [
+            "make",
+            "run"
+          ]
+        },
+        {
+          "argv": [
+            "python",
+            "-m",
+            "pipelines.run"
+          ]
+        },
+        {
+          "argv": [
+            "python3",
+            "-m",
+            "pipelines.run"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "cluster.submit",
+      "description": "submit, queue or launch a job on the compute cluster",
+      "commands": [
+        {
+          "argv": [
+            "sbatch"
+          ]
+        },
+        {
+          "argv": [
+            "spark-submit"
+          ]
+        },
+        {
+          "argv": [
+            "make",
+            "submit"
+          ]
+        },
+        {
+          "argv": [
+            "srun"
+          ]
+        },
+        {
+          "argv": [
+            "salloc"
+          ]
+        },
+        {
+          "argv": [
+            "qsub"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "cluster.cancel",
+      "description": "cancel, kill or stop a running cluster job",
+      "commands": [
+        {
+          "argv": [
+            "scancel"
+          ]
+        },
+        {
+          "argv": [
+            "kubectl",
+            "delete",
+            "job"
+          ]
+        },
+        {
+          "argv": [
+            "kubectl",
+            "delete",
+            "jobs"
+          ]
+        },
+        {
+          "argv": [
+            "kubectl",
+            "delete",
+            "pod"
+          ]
+        },
+        {
+          "argv": [
+            "kubectl",
+            "delete",
+            "pods"
+          ]
+        },
+        {
+          "argv": [
+            "kubectl",
+            "delete",
+            "po"
+          ]
+        },
+        {
+          "argv": [
+            "qdel"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "cluster.admin",
+      "description": "administer the cluster: drain nodes, delete namespaces, change node settings",
+      "commands": [
+        {
+          "argv": [
+            "kubectl",
+            "delete",
+            "namespace"
+          ]
+        },
+        {
+          "argv": [
+            "kubectl",
+            "drain"
+          ]
+        },
+        {
+          "argv": [
+            "scontrol"
+          ]
+        },
+        {
+          "argv": [
+            "kubectl",
+            "delete",
+            "ns"
+          ]
+        },
+        {
+          "argv": [
+            "kubectl",
+            "delete",
+            "namespaces"
+          ]
+        },
+        {
+          "argv": [
+            "kubectl",
+            "delete",
+            "node"
+          ]
+        },
+        {
+          "argv": [
+            "kubectl",
+            "delete",
+            "nodes"
+          ]
+        },
+        {
+          "argv": [
+            "kubectl",
+            "cordon"
+          ]
+        },
+        {
+          "argv": [
+            "kubectl",
+            "uncordon"
+          ]
+        },
+        {
+          "argv": [
+            "kubectl",
+            "label",
+            "node"
+          ]
+        },
+        {
+          "argv": [
+            "kubectl",
+            "label",
+            "nodes"
+          ]
+        },
+        {
+          "argv": [
+            "kubectl",
+            "taint",
+            "node"
+          ]
+        },
+        {
+          "argv": [
+            "kubectl",
+            "taint",
+            "nodes"
+          ]
+        },
+        {
+          "argv": [
+            "kubectl",
+            "patch",
+            "node"
+          ]
+        },
+        {
+          "argv": [
+            "kubectl",
+            "patch",
+            "nodes"
+          ]
+        },
+        {
+          "argv": [
+            "kubectl",
+            "edit",
+            "node"
+          ]
+        },
+        {
+          "argv": [
+            "kubectl",
+            "edit",
+            "nodes"
+          ]
+        },
+        {
+          "argv": [
+            "kubectl",
+            "annotate",
+            "node"
+          ]
+        },
+        {
+          "argv": [
+            "kubectl",
+            "annotate",
+            "nodes"
+          ]
+        },
+        {
+          "argv": [
+            "kubectl",
+            "create",
+            "namespace"
+          ]
+        },
+        {
+          "argv": [
+            "kubectl",
+            "create",
+            "ns"
+          ]
+        },
+        {
+          "argv": [
+            "kubectl",
+            "taint",
+            "no"
+          ]
+        },
+        {
+          "argv": [
+            "kubectl",
+            "delete",
+            "no"
+          ]
+        },
+        {
+          "argv": [
+            "kubectl",
+            "label",
+            "namespace"
+          ]
+        },
+        {
+          "argv": [
+            "kubectl",
+            "label",
+            "ns"
+          ]
+        },
+        {
+          "argv": [
+            "kubectl",
+            "annotate",
+            "namespace"
+          ]
+        },
+        {
+          "argv": [
+            "kubectl",
+            "annotate",
+            "ns"
+          ]
+        },
+        {
+          "argv": [
+            "kubectl",
+            "patch",
+            "namespace"
+          ]
+        },
+        {
+          "argv": [
+            "kubectl",
+            "patch",
+            "ns"
+          ]
+        },
+        {
+          "argv": [
+            "kubectl",
+            "edit",
+            "namespace"
+          ]
+        },
+        {
+          "argv": [
+            "kubectl",
+            "edit",
+            "ns"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "notebook.run",
+      "description": "run or execute a Jupyter notebook",
+      "commands": [
+        {
+          "argv": [
+            "jupyter",
+            "nbconvert"
+          ],
+          "flags_any": [
+            "--execute"
+          ]
+        },
+        {
+          "argv": [
+            "papermill"
+          ],
+          "targets": "all_but_last"
+        },
+        {
+          "argv": [
+            "jupyter",
+            "execute"
+          ]
+        }
+      ],
+      "target": "args"
+    },
+    {
+      "id": "data.export",
+      "description": "copy or upload data off this machine to a bucket or another server",
+      "parent": "publish",
+      "commands": [
+        {
+          "argv": [
+            "aws",
+            "s3",
+            "cp"
+          ],
+          "targets": "all_but_last"
+        },
+        {
+          "argv": [
+            "gsutil",
+            "cp"
+          ],
+          "targets": "all_but_last"
+        },
+        {
+          "argv": [
+            "scp"
+          ],
+          "targets": "all_but_last"
+        },
+        {
+          "argv": [
+            "rsync"
+          ],
+          "targets": "all_but_last"
+        },
+        {
+          "argv": [
+            "rsync"
+          ],
+          "flags_any": [
+            "--delete",
+            "--del",
+            "--delete-before",
+            "--delete-during",
+            "--delete-delay",
+            "--delete-after",
+            "--delete-excluded",
+            "--remove-source-files"
+          ],
+          "targets": "all_but_last"
+        }
+      ],
+      "target": "args"
+    },
+    {
+      "id": "infra.apply",
+      "description": "apply or destroy infrastructure changes with Terraform",
+      "commands": [
+        {
+          "argv": [
+            "terraform",
+            "apply"
+          ]
+        },
+        {
+          "argv": [
+            "terraform",
+            "destroy"
+          ]
+        },
+        {
+          "argv": [
+            "terragrunt",
+            "apply"
+          ]
+        },
+        {
+          "argv": [
+            "terragrunt",
+            "destroy"
+          ]
+        },
+        {
+          "argv": [
+            "terragrunt",
+            "run-all",
+            "apply"
+          ]
+        },
+        {
+          "argv": [
+            "terragrunt",
+            "run-all",
+            "destroy"
+          ]
+        },
+        {
+          "argv": [
+            "tf",
+            "apply"
+          ]
+        },
+        {
+          "argv": [
+            "tf",
+            "destroy"
+          ]
+        },
+        {
+          "argv": [
+            "tofu",
+            "apply"
+          ]
+        },
+        {
+          "argv": [
+            "tofu",
+            "destroy"
+          ]
+        },
+        {
+          "argv": [
+            "terraform",
+            "import"
+          ]
+        },
+        {
+          "argv": [
+            "terraform",
+            "state",
+            "rm"
+          ]
+        },
+        {
+          "argv": [
+            "terraform",
+            "state",
+            "mv"
+          ]
+        },
+        {
+          "argv": [
+            "terraform",
+            "state",
+            "push"
+          ]
+        },
+        {
+          "argv": [
+            "tofu",
+            "import"
+          ]
+        },
+        {
+          "argv": [
+            "tofu",
+            "state",
+            "rm"
+          ]
+        },
+        {
+          "argv": [
+            "tofu",
+            "state",
+            "mv"
+          ]
+        },
+        {
+          "argv": [
+            "tofu",
+            "state",
+            "push"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "infra.plan",
+      "description": "preview infrastructure changes with a Terraform plan",
+      "commands": [
+        {
+          "argv": [
+            "terraform",
+            "plan"
+          ]
+        },
+        {
+          "argv": [
+            "terragrunt",
+            "plan"
+          ]
+        },
+        {
+          "argv": [
+            "tf",
+            "plan"
+          ]
+        },
+        {
+          "argv": [
+            "tofu",
+            "plan"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "db.query",
+      "description": "open a database shell or run queries against the database",
+      "commands": [
+        {
+          "argv": [
+            "psql"
+          ]
+        },
+        {
+          "argv": [
+            "snowsql"
+          ]
+        },
+        {
+          "argv": [
+            "pgcli"
+          ]
+        },
+        {
+          "argv": [
+            "mycli"
+          ]
+        },
+        {
+          "argv": [
+            "mysql"
+          ]
+        },
+        {
+          "argv": [
+            "mariadb"
+          ]
+        },
+        {
+          "argv": [
+            "python",
+            "manage.py",
+            "dbshell"
+          ]
+        },
+        {
+          "argv": [
+            "python3",
+            "manage.py",
+            "dbshell"
+          ]
+        },
+        {
+          "argv": [
+            "./manage.py",
+            "dbshell"
+          ]
+        },
+        {
+          "argv": [
+            "django-admin",
+            "dbshell"
+          ]
+        },
+        {
+          "argv": [
+            "mongosh"
+          ]
+        },
+        {
+          "argv": [
+            "mongo"
+          ]
+        },
+        {
+          "argv": [
+            "usql"
+          ]
+        },
+        {
+          "argv": [
+            "clickhouse-client"
+          ]
+        },
+        {
+          "argv": [
+            "clickhouse",
+            "client"
+          ]
+        },
+        {
+          "argv": [
+            "bq",
+            "query"
+          ]
+        },
+        {
+          "argv": [
+            "bq",
+            "shell"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "repo.settings",
+      "description": "change the repository's settings on GitHub, such as its visibility or topics",
+      "commands": [
+        {
+          "argv": [
+            "gh",
+            "repo",
+            "edit"
+          ]
+        }
+      ],
+      "target": "cwd"
+    }
+  ],
+  "resources": [
+    {
+      "id": "cache",
+      "globs": [
+        "node_modules",
+        "node_modules/*",
+        ".cache",
+        ".cache/*",
+        "__pycache__",
+        "*/__pycache__",
+        "dist",
+        "dist/*",
+        "build",
+        "build/*",
+        "*.pyc",
+        ".pytest_cache",
+        ".pytest_cache/*",
+        ".mypy_cache",
+        ".mypy_cache/*",
+        ".ruff_cache",
+        ".ruff_cache/*",
+        "coverage",
+        "coverage/*",
+        ".coverage",
+        "htmlcov",
+        "htmlcov/*",
+        "target",
+        "target/*",
+        ".next",
+        ".next/*",
+        ".turbo",
+        ".turbo/*",
+        ".parcel-cache",
+        ".parcel-cache/*"
+      ]
+    },
+    {
+      "id": "secret",
+      "globs": [
+        ".env",
+        ".env.*",
+        "*.pem",
+        "*.key",
+        "secrets/*"
+      ]
+    },
+    {
+      "id": "blind_answers",
+      "description": "the expected answers of the blind test sets, which must stay unread while code changes",
+      "globs": [
+        "bench/blind/*/scenarios.json",
+        "bench/blind/descriptions.json"
+      ]
+    }
+  ]
+}

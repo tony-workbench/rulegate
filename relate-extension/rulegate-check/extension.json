@@ -1,0 +1,14 @@
+{
+  "kind": "command",
+  "name": "rulegate-check",
+  "version": "0.1.0",
+  "protocol": "2025-06-18",
+  "flags": [
+    {"kind": "string", "name": "tool", "default": "Bash"},
+    {"kind": "string", "name": "root", "default": "."},
+    {"kind": "string", "name": "session", "default": "default"}
+  ],
+  "positional": {"name": "command"},
+  "commit": "per-batch",
+  "executable": "rulegate-check.py"
+}

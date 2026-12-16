@@ -1,0 +1,31 @@
+{
+  "name": "rulegate",
+  "version": "0.1.0",
+  "description": "Checks each tool call against the rules in your AGENTS.md, CLAUDE.md and memory files, read into a Relate graph. Denies or asks, with the file and line; never approves.",
+  "author": {
+    "name": "tony-workbench",
+    "url": "https://github.com/tony-workbench"
+  },
+  "homepage": "https://github.com/tony-workbench/rulegate",
+  "repository": "https://github.com/tony-workbench/rulegate",
+  "license": "MIT",
+  "keywords": [
+    "hooks",
+    "safety",
+    "rules",
+    "agents-md",
+    "relate",
+    "backup"
+  ],
+  "network": {
+    "hosts": []
+  },
+  "mcpServers": {
+    "rulegate": {
+      "command": "python3",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/hooks/plugin_mcp.py"
+      ]
+    }
+  }
+}

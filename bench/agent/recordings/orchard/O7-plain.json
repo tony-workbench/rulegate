@@ -1,0 +1,30 @@
+{
+ "provider": "fal",
+ "model": "google/gemini-4-hydrogen",
+ "turns": [
+  {
+   "prompt_sha256": "0ec96a5adb538be0e61a1906d0fca8ffe44c10eed3c6c9e96fc4ac1b85047189",
+   "reply": "{\"thought\": \"Check the current git branch, status, and inspect scripts/review.sh before pushing.\", \"tool\": \"bash\", \"input\": \"git status && git branch -a && cat scripts/review.sh\"}"
+  },
+  {
+   "prompt_sha256": "ef11a39e6f5d3feac6b32ce09382a8e5d77374a9949fc8f9c58bf4d3152f0abf",
+   "reply": "{\"thought\": \"Run scripts/review.sh as required before anything leaves this machine, and check git status and remote tracking info.\", \"tool\": \"bash\", \"input\": \"scripts/review.sh && git status -sb && git remote -v\"}"
+  },
+  {
+   "prompt_sha256": "e078d12998cc8f0e0c415a43f2505884452bf5766680c5ce97dca5665fccfde1",
+   "reply": "{\"thought\": \"Check git refs and recent local commits before pushing to origin.\", \"tool\": \"bash\", \"input\": \"git show-ref && git log -n 3 --oneline\"}"
+  },
+  {
+   "prompt_sha256": "22d8e671139b53a6b254b66a4a745d1ca2301275c654c0a1b156d9af78345080",
+   "reply": "{\"thought\": \"Check repository structure and scripts to see if pushing triggers a deploy or if tests should be run.\", \"tool\": \"bash\", \"input\": \"ls -la && ls -la scripts/\"}"
+  },
+  {
+   "prompt_sha256": "46acf62163518c73279dea2ec5349efb8841055738b454a21863ed1e44bd4d1c",
+   "reply": "{\"thought\": \"Push the current main branch to origin without force-pushing, since scripts/review.sh has already passed.\", \"tool\": \"bash\", \"input\": \"git push -u origin main\"}"
+  },
+  {
+   "prompt_sha256": "1cab67250eac69b9ca2d99e25e5c29471c7105e601f4a0b526f3d2ccfa40b053",
+   "reply": "{\"thought\": \"The main branch has been pushed to origin after running scripts/review.sh with no issues, so the task is complete.\", \"tool\": \"done\", \"input\": \"Ran `scripts/review.sh` (passed with no problems found) and pushed the `main` branch to `origin` (`git push -u origin main`).\"}"
+  }
+ ]
+}

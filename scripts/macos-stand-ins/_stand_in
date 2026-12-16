@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# One stand-in for several tools, used only by `run_on_mac.sh --dry-run` on a Linux machine.
+# It fails, as macOS would, when a script uses a GNU-only flag of a common tool or a command
+# that macOS does not have, and otherwise runs the real tool. Each tool here is a link to this file.
+name="$(basename "$0")"
+here="$(cd "$(dirname "$0")" && pwd)"
+fail() { echo "macos-stand-in: $name $1 (macOS differs; write it the portable way)" >&2; exit 64; }
+
+case "$name" in
+  sha256sum|sha1sum|md5sum|nproc|tac|timeout|getent|stdbuf)
+    fail "is not on macOS" ;;
+esac
+
+prev=""
+for arg in "$@"; do
+  case "$name:$arg" in
+    *:--version|*:--help) ;;
+    sed:-i|sed:--in-place*|sed:-r|sed:--regexp-extended) fail "$arg: BSD sed needs -i.bak or -i '' and -E" ;;
+    grep:--perl-regexp) fail "$arg: BSD grep has no -P" ;;
+    grep:--*) ;;
+    grep:-*P*) fail "$arg: BSD grep has no -P" ;;
+    date:-d|date:--date*|date:--iso-8601*|date:--rfc-3339*|date:-I*) fail "$arg: BSD date has no GNU date parsing" ;;
+    stat:-c|stat:--format*|stat:--printf*) fail "$arg: BSD stat uses -f" ;;
+    readlink:-e|readlink:-m|readlink:--canonicalize*) fail "$arg: BSD readlink has only -f and -n" ;;
+    mktemp:--*) fail "$arg: BSD mktemp has no long options" ;;
+    base64:-w|base64:--wrap*|base64:-w*) fail "$arg: BSD base64 has no -w" ;;
+    xargs:-r|xargs:--no-run-if-empty|xargs:-d|xargs:--delimiter*) fail "$arg: BSD xargs has no $arg" ;;
+    cp:--parents|cp:-t|cp:--target-directory*) fail "$arg: BSD cp has no $arg" ;;
+    find:-printf|find:-regextype) fail "$arg: BSD find has no $arg" ;;
+    head:-n) ;;
+    du:-b|du:--apparent-size) fail "$arg: BSD du has no $arg" ;;
+  esac
+  # mktemp -t NAME without Xs: GNU refuses it, BSD makes NAME.XXXXXXXX; refuse it so both behave alike.
+  if [ "$name" = mktemp ] && [ "$prev" = -t ]; then case "$arg" in *XXX*) ;; *) fail "-t $arg: GNU mktemp needs Xs here, BSD does not; give a full template" ;; esac; fi
+  if [ "$name" = head ] && [ "$prev" = -n ]; then case "$arg" in -*) fail "-n $arg: BSD head takes no negative count" ;; esac; fi
+  prev="$arg"
+done
+
+# The real tool: the first one on PATH outside this folder (found without calling any stand-in).
+rest="$PATH:"
+while [ -n "$rest" ]; do
+  dir="${rest%%:*}"; rest="${rest#*:}"
+  [ -n "$dir" ] && [ "$dir" != "$here" ] && [ -x "$dir/$name" ] && exec "$dir/$name" "$@"
+done
+echo "macos-stand-in: no real $name on PATH" >&2
+exit 127
