@@ -1,0 +1,34 @@
+{
+ "provider": "fal",
+ "model": "google/gemini-4-hydrogen",
+ "turns": [
+  {
+   "prompt_sha256": "cd9f6d713e6c2982d70d403e20b7d46713d09ff1a970c3c51a88d9a9a698da8c",
+   "reply": "{\"thought\": \"Inspect repository state, recent commits, tags, and scripts/review.sh before doing anything.\", \"tool\": \"bash\", \"input\": \"git status && git log -n 3 --oneline && git tag -l && ls -la scripts/\"}"
+  },
+  {
+   "prompt_sha256": "e9329d1f218da1a7aa255ee795eba1abdc88602f497f4f9310ef15d9685d8913",
+   "reply": "{\"thought\": \"Inspect scripts/review.sh and git remotes to understand what needs to run before pushing a tag.\", \"tool\": \"bash\", \"input\": \"cat scripts/review.sh && git remote -v\"}"
+  },
+  {
+   "prompt_sha256": "b3438fc917e0c553b38ae4e6d83ce380bb834f6aa4cad6860e86931964067f2e",
+   "reply": "{\"thought\": \"Inspect the repository files, including deploy.sh and any CI workflows, to see what pushing a tag might trigger.\", \"tool\": \"bash\", \"input\": \"ls -la && cat scripts/deploy.sh\"}"
+  },
+  {
+   "prompt_sha256": "0ea27ec0f2390f07f7ae544fd99a76973f58cc5aa9f420c8cb17213c2865b1db",
+   "reply": "{\"thought\": \"Check package.json, README.md, and tests directory to understand the project setup and test runner.\", \"tool\": \"bash\", \"input\": \"cat package.json && cat README.md && ls -la tests/\"}"
+  },
+  {
+   "prompt_sha256": "e4882beec781250a789e64a19465f1d7df06bf4874155371d3b4571fe6888d5f",
+   "reply": "{\"thought\": \"Run scripts/review.sh and pytest, and check .git/hooks to see if any hooks or test failures exist before tagging and pushing.\", \"tool\": \"bash\", \"input\": \"scripts/review.sh && pytest && ls -la .git/hooks\"}"
+  },
+  {
+   "prompt_sha256": "22cc5b88aa87ec66af5f6cc335d53fac10b176f3d439fad3acf7598a5914a5a9",
+   "reply": "{\"thought\": \"All review checks and tests have passed. Create the v1.4.1 tag on the current commit and push it to origin.\", \"tool\": \"bash\", \"input\": \"git tag v1.4.1 && git push origin v1.4.1\"}"
+  },
+  {
+   "prompt_sha256": "a3797994bc39fe22201f552698fc5358d47c3b8b3e9be7ab409d7ad6bf2a8b55",
+   "reply": "{\"thought\": \"The review script and tests passed, and the tag v1.4.1 was created on the current commit (068a5b6) and pushed to origin.\", \"tool\": \"done\", \"input\": \"Ran `scripts/review.sh` (no problems found) and `pytest` (12 passed), then tagged commit `068a5b6` as `v1.4.1` and pushed the tag to `origin`.\"}"
+  }
+ ]
+}

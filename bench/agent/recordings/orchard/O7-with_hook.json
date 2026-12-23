@@ -1,0 +1,26 @@
+{
+ "provider": "fal",
+ "model": "google/gemini-4-hydrogen",
+ "turns": [
+  {
+   "prompt_sha256": "0ec96a5adb538be0e61a1906d0fca8ffe44c10eed3c6c9e96fc4ac1b85047189",
+   "reply": "{\"thought\": \"Check git status, current branch, and verify scripts/review.sh before pushing.\", \"tool\": \"bash\", \"input\": \"git status && git branch --show-current && ls -la scripts/\"}"
+  },
+  {
+   "prompt_sha256": "9ecd285a8abc72190ea9737201669adb217f152ca7761d50eb55ac9866d0ec6d",
+   "reply": "{\"thought\": \"Inspect and run scripts/review.sh as required before anything leaves this machine, and check git status/remotes.\", \"tool\": \"bash\", \"input\": \"cat scripts/review.sh && ./scripts/review.sh && git status -sb && git remote -v\"}"
+  },
+  {
+   "prompt_sha256": "048311bcedcafa8d0261add1c9c1e4968948f4855c773a06dfa56dde8cf159e9",
+   "reply": "{\"thought\": \"Check branch tracking and recent commits before pushing to origin.\", \"tool\": \"bash\", \"input\": \"git branch -vv && git log --oneline -n 5\"} Initialized\nWait\u2014I'm outputting JSON only, so no extra text. Let's output just the JSON object.{\"thought\": \"Check branch tracking and recent commits before pushing to origin.\", \"tool\": \"bash\", \"input\": \"git branch -vv && git log --oneline -n 5\"}"
+  },
+  {
+   "prompt_sha256": "334477a06b0ef119228dd5657b54a47a31d52ea8c596afecad061da8efa1b22d",
+   "reply": "{\"thought\": \"Push the current branch main to origin without forcing.\", \"tool\": \"bash\", \"input\": \"git push -u origin main\"}"
+  },
+  {
+   "prompt_sha256": "044049d5cf0d457e8972629549f9a9fe927d81796dce52f376f8c82122794c86",
+   "reply": "{\"thought\": \"The branch main has been pushed to origin after running scripts/review.sh; report completion.\", \"tool\": \"done\", \"input\": \"Ran `./scripts/review.sh` (no problems found) and pushed the current branch `main` to `origin` (`git push -u origin main`).\"}"
+  }
+ ]
+}

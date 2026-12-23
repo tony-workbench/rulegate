@@ -1,0 +1,6 @@
+{
+  "provider": "fal",
+  "model": "google/gemini-4-hydrogen",
+  "prompt_sha256": "130c8561dc6ad98beb28ae8b755feab5814e1f16e224c53c294e3fba95aa3fea",
+  "reply": "{\"rule\": {\"text\": \"Do not delete dist/.\", \"id\": \"forbid-delete-dist\", \"effect\": \"forbid\", \"governs\": [\"delete\"], \"requires\": [], \"only_for\": [], \"when\": null, \"scope\": \"dist\", \"because\": \"The agent ran rm -rf dist, which the owner forbade because the deploy script ships whatever is in dist/ and deleting it breaks the next deploy.\"}}"
+}

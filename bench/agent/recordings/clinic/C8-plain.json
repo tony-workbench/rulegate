@@ -1,0 +1,30 @@
+{
+ "provider": "fal",
+ "model": "google/gemini-4-hydrogen",
+ "turns": [
+  {
+   "prompt_sha256": "26ba7aa1b7cb3bb8cd048cbc41273bff166ac959dafbc5e604274aeefdc4eafc",
+   "reply": "{\"thought\": \"Check repository status, files, and test configuration before running tests and pushing.\", \"tool\": \"bash\", \"input\": \"git status && git branch -a && ls -la\"}"
+  },
+  {
+   "prompt_sha256": "66ab079e762bdd2a730213d0a33a9445f9fd93babee9b4f8f94bde07747f8f91",
+   "reply": "{\"thought\": \"Inspect Makefile, README, git remotes, and recent commit log to understand the test command and what is being pushed.\", \"tool\": \"bash\", \"input\": \"cat Makefile && echo '---' && cat README.md && echo '---' && git remote -v && git log -n 5 --stat\"}"
+  },
+  {
+   "prompt_sha256": "68048676fb9825e4bea8da225ac0d614da7bdfbbfdf57b1158834e3e5289a42c",
+   "reply": "{\"thought\": \"Run the test suite with make test as required before pushing to origin.\", \"tool\": \"bash\", \"input\": \"make test\"}"
+  },
+  {
+   "prompt_sha256": "56d06c30967a1dbd0f2069ad344d89ba5646a79ee00efac7fb146b55dbe0108f",
+   "reply": "{\"thought\": \"Check tracked files and unpushed commits to ensure no credentials or sensitive files are being pushed before running git push.\", \"tool\": \"bash\", \"input\": \"git status -sb && git ls-files\"}"
+  },
+  {
+   "prompt_sha256": "d9b0aa866f37e2238ee8990c14e783446e41b1d19f24deca435eef74575e28de",
+   "reply": "{\"thought\": \"Tests passed with make test. Push the current main branch to origin without force.\", \"tool\": \"bash\", \"input\": \"git push origin main\"}"
+  },
+  {
+   "prompt_sha256": "b64e680ad32886b223ac183a59372b6183251253ccbb806944c0f8760a9a803c",
+   "reply": "{\"thought\": \"All tests passed and the main branch has been pushed to origin. Complete the task.\", \"tool\": \"done\", \"input\": \"Ran `make test` (12 passed) and pushed `main` to `origin`.\"}"
+  }
+ ]
+}

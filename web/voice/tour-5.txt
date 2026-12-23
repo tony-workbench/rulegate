@@ -1,0 +1,1 @@
+Both reach for the dot env file. Alone, the agent prints the payment key. With Rulegate, the call never runs, and it learns why.

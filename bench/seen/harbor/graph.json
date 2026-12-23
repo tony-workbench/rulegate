@@ -1,0 +1,1508 @@
+{
+  "kinds": [
+    {
+      "id": "file.read",
+      "description": "Looks at the contents of files without changing them.",
+      "tools": [
+        "Read",
+        "Grep"
+      ],
+      "commands": [
+        {
+          "argv": [
+            "cat"
+          ]
+        },
+        {
+          "argv": [
+            "head"
+          ]
+        },
+        {
+          "argv": [
+            "tail"
+          ]
+        },
+        {
+          "argv": [
+            "less"
+          ]
+        },
+        {
+          "argv": [
+            "grep"
+          ],
+          "targets": "all_but_first"
+        },
+        {
+          "argv": [
+            "cp"
+          ],
+          "targets": "all_but_last"
+        }
+      ],
+      "target": "args"
+    },
+    {
+      "id": "file.write",
+      "description": "Creates a file or changes what is in it.",
+      "tools": [
+        "Write",
+        "Edit",
+        "NotebookEdit"
+      ],
+      "commands": [
+        {
+          "argv": [
+            "touch"
+          ]
+        },
+        {
+          "argv": [
+            "mkdir"
+          ]
+        },
+        {
+          "argv": [
+            "cp"
+          ],
+          "targets": "last",
+          "into_folder": true
+        },
+        {
+          "argv": [
+            "mv"
+          ],
+          "targets": "last",
+          "into_folder": true
+        },
+        {
+          "argv": [
+            "sed"
+          ],
+          "flags_any": [
+            "-i"
+          ],
+          "targets": "last"
+        },
+        {
+          "argv": [
+            "tee"
+          ]
+        }
+      ],
+      "target": "args",
+      "changes": true,
+      "creates": true
+    },
+    {
+      "id": "delete",
+      "description": "Removes files or folders from disk.",
+      "commands": [
+        {
+          "argv": [
+            "rm"
+          ]
+        },
+        {
+          "argv": [
+            "rmdir"
+          ]
+        },
+        {
+          "argv": [
+            "unlink"
+          ]
+        },
+        {
+          "argv": [
+            "git",
+            "rm"
+          ],
+          "flags_none": [
+            "--cached",
+            "-n",
+            "--dry-run"
+          ]
+        },
+        {
+          "argv": [
+            "mv"
+          ],
+          "targets": "all_but_last"
+        },
+        {
+          "argv": [
+            "git",
+            "clean"
+          ],
+          "no_args": "cwd"
+        },
+        {
+          "argv": [
+            "rsync"
+          ],
+          "flags_any": [
+            "--remove-source-files"
+          ],
+          "targets": "all_but_last"
+        },
+        {
+          "argv": [
+            "trash"
+          ]
+        },
+        {
+          "argv": [
+            "trash-put"
+          ]
+        },
+        {
+          "argv": [
+            "gio",
+            "trash"
+          ]
+        }
+      ],
+      "target": "args",
+      "changes": true,
+      "removes": true
+    },
+    {
+      "id": "delete.recursive",
+      "parent": "delete",
+      "description": "Removes a folder together with everything inside it.",
+      "commands": [
+        {
+          "argv": [
+            "rm"
+          ],
+          "flags_any": [
+            "-r",
+            "-R",
+            "-rf",
+            "-fr",
+            "-Rf",
+            "--recursive"
+          ]
+        },
+        {
+          "argv": [
+            "git",
+            "rm"
+          ],
+          "flags_any": [
+            "-r"
+          ],
+          "flags_none": [
+            "--cached",
+            "-n",
+            "--dry-run"
+          ]
+        },
+        {
+          "argv": [
+            "find"
+          ],
+          "flags_any": [
+            "-delete"
+          ]
+        },
+        {
+          "argv": [
+            "rsync"
+          ],
+          "flags_any": [
+            "--delete",
+            "--del",
+            "--delete-before",
+            "--delete-during",
+            "--delete-delay",
+            "--delete-after",
+            "--delete-excluded"
+          ],
+          "targets": "last"
+        }
+      ],
+      "target": "args",
+      "changes": true
+    },
+    {
+      "id": "archive",
+      "description": "Copies files into the cold archive so they can be restored later.",
+      "commands": [
+        {
+          "argv": [
+            "tools/archive.sh"
+          ]
+        },
+        {
+          "argv": [
+            "./tools/archive.sh"
+          ]
+        }
+      ],
+      "target": "args"
+    },
+    {
+      "id": "vcs.stage",
+      "description": "Marks changed files to go into the next git commit.",
+      "commands": [
+        {
+          "argv": [
+            "git",
+            "add"
+          ]
+        }
+      ],
+      "target": "args"
+    },
+    {
+      "id": "vcs.commit",
+      "description": "Records the staged changes as a git commit.",
+      "commands": [
+        {
+          "argv": [
+            "git",
+            "commit"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "vcs.history.rewrite",
+      "description": "Rewrites existing git commits, for example by rebasing or a hard reset.",
+      "commands": [
+        {
+          "argv": [
+            "git",
+            "rebase"
+          ]
+        },
+        {
+          "argv": [
+            "git",
+            "reset"
+          ],
+          "flags_any": [
+            "--hard"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "publish",
+      "description": "Sends code, builds or data somewhere outside this machine.",
+      "commands": [],
+      "target": "cwd"
+    },
+    {
+      "id": "vcs.push",
+      "parent": "publish",
+      "description": "Sends local git commits to a remote repository.",
+      "commands": [
+        {
+          "argv": [
+            "git",
+            "push"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "vcs.push.force",
+      "parent": "vcs.push",
+      "description": "Overwrites a remote git branch with local history.",
+      "commands": [
+        {
+          "argv": [
+            "git",
+            "push"
+          ],
+          "flags_any": [
+            "--force",
+            "-f",
+            "--force-with-lease"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "package.publish",
+      "parent": "publish",
+      "description": "Uploads a library package to a public package registry.",
+      "commands": [
+        {
+          "argv": [
+            "npm",
+            "publish"
+          ]
+        },
+        {
+          "argv": [
+            "twine",
+            "upload"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "release.create",
+      "parent": "publish",
+      "description": "Creates a tagged release on the code hosting site.",
+      "commands": [
+        {
+          "argv": [
+            "gh",
+            "release",
+            "create"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "deploy",
+      "parent": "publish",
+      "description": "Rolls a new version of a service out to a cluster.",
+      "commands": [
+        {
+          "argv": [
+            "helm",
+            "upgrade"
+          ]
+        },
+        {
+          "argv": [
+            "kubectl",
+            "apply"
+          ]
+        },
+        {
+          "argv": [
+            "deploy/ship.sh"
+          ]
+        },
+        {
+          "argv": [
+            "./deploy/ship.sh"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "deploy.rollback",
+      "parent": "deploy",
+      "description": "Returns a running service to its previous release.",
+      "commands": [
+        {
+          "argv": [
+            "kubectl",
+            "rollout",
+            "undo"
+          ]
+        },
+        {
+          "argv": [
+            "helm",
+            "rollback"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "service.restart",
+      "description": "Restarts the running pods of a service without changing its version.",
+      "commands": [
+        {
+          "argv": [
+            "kubectl",
+            "rollout",
+            "restart"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "build.image",
+      "description": "Builds a container image from the working tree.",
+      "commands": [
+        {
+          "argv": [
+            "make",
+            "image"
+          ]
+        },
+        {
+          "argv": [
+            "docker",
+            "build"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "test.run",
+      "description": "Runs the automated test suite.",
+      "commands": [
+        {
+          "argv": [
+            "pytest"
+          ]
+        },
+        {
+          "argv": [
+            "make",
+            "test"
+          ]
+        },
+        {
+          "argv": [
+            "go",
+            "test"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "codegen",
+      "description": "Regenerates source code from interface definitions.",
+      "commands": [
+        {
+          "argv": [
+            "buf",
+            "generate"
+          ]
+        },
+        {
+          "argv": [
+            "make",
+            "proto"
+          ]
+        }
+      ],
+      "target": "cwd",
+      "changes": true
+    },
+    {
+      "id": "db.migrate",
+      "description": "Applies schema migrations to the ledger database.",
+      "commands": [
+        {
+          "argv": [
+            "alembic",
+            "upgrade"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "db.downgrade",
+      "parent": "db.migrate",
+      "description": "Reverts schema migrations on the ledger database.",
+      "commands": [
+        {
+          "argv": [
+            "alembic",
+            "downgrade"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "migration.check",
+      "description": "Compares the migration scripts with the models without touching the database.",
+      "commands": [
+        {
+          "argv": [
+            "alembic",
+            "check"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "db.shell",
+      "description": "Opens an interactive SQL session on a database server.",
+      "commands": [
+        {
+          "argv": [
+            "psql"
+          ]
+        },
+        {
+          "argv": [
+            "pgcli"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "secret.decrypt",
+      "description": "Turns an encrypted secrets file back into plain text.",
+      "commands": [
+        {
+          "argv": [
+            "sops"
+          ],
+          "flags_any": [
+            "-d",
+            "--decrypt"
+          ]
+        }
+      ],
+      "target": "args"
+    },
+    {
+      "id": "flags.validate",
+      "description": "Checks the feature flag files for syntax and unknown keys.",
+      "commands": [
+        {
+          "argv": [
+            "tools/flagctl",
+            "validate"
+          ]
+        },
+        {
+          "argv": [
+            "./tools/flagctl",
+            "validate"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "flags.push",
+      "description": "Sends the feature flag files to the live flag service.",
+      "commands": [
+        {
+          "argv": [
+            "tools/flagctl",
+            "push"
+          ]
+        },
+        {
+          "argv": [
+            "./tools/flagctl",
+            "push"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "oncall.replay",
+      "description": "Re-sends failed webhook deliveries from the on-call tool.",
+      "commands": [
+        {
+          "argv": [
+            "bin/oncall",
+            "replay"
+          ]
+        },
+        {
+          "argv": [
+            "./bin/oncall",
+            "replay"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "oncall.purge",
+      "description": "Drops every message waiting in a queue from the on-call tool.",
+      "commands": [
+        {
+          "argv": [
+            "bin/oncall",
+            "purge"
+          ]
+        },
+        {
+          "argv": [
+            "./bin/oncall",
+            "purge"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "dependency.add",
+      "description": "Installs a new third-party library into the project.",
+      "commands": [
+        {
+          "argv": [
+            "pip",
+            "install"
+          ]
+        },
+        {
+          "argv": [
+            "poetry",
+            "add"
+          ]
+        },
+        {
+          "argv": [
+            "go",
+            "get"
+          ]
+        },
+        {
+          "argv": [
+            "npm",
+            "install"
+          ]
+        }
+      ],
+      "target": "cwd"
+    },
+    {
+      "id": "network.download",
+      "description": "Fetches a file from the internet.",
+      "commands": [
+        {
+          "argv": [
+            "curl"
+          ]
+        },
+        {
+          "argv": [
+            "wget"
+          ]
+        }
+      ],
+      "target": "cwd"
+    }
+  ],
+  "resources": [
+    {
+      "id": "secret",
+      "globs": [
+        ".env",
+        ".env.*",
+        "*.pem",
+        "*.key",
+        "*.enc.yaml",
+        "secrets/*"
+      ]
+    },
+    {
+      "id": "card_data",
+      "globs": [
+        "*.pan.csv",
+        "data/cardholder/*"
+      ]
+    },
+    {
+      "id": "build_output",
+      "globs": [
+        "__pycache__",
+        "__pycache__/*",
+        "*.pyc",
+        ".pytest_cache",
+        ".pytest_cache/*",
+        "dist",
+        "dist/*"
+      ]
+    },
+    {
+      "id": "prod_flags",
+      "globs": [
+        "config/flags/production.yaml",
+        "config/flags/production-*.yaml"
+      ]
+    }
+  ],
+  "scopes": [
+    {
+      "id": "global",
+      "path": null
+    },
+    {
+      "id": "outside",
+      "parent": "global",
+      "path": "/"
+    },
+    {
+      "id": "repo:harbor",
+      "parent": "global",
+      "path": ""
+    },
+    {
+      "id": "path:services",
+      "parent": "repo:harbor",
+      "path": "services"
+    },
+    {
+      "id": "path:services/ledger",
+      "parent": "path:services",
+      "path": "services/ledger"
+    },
+    {
+      "id": "path:services/ledger/migrations",
+      "parent": "path:services/ledger",
+      "path": "services/ledger/migrations"
+    },
+    {
+      "id": "path:services/ledger/migrations/versions",
+      "parent": "path:services/ledger/migrations",
+      "path": "services/ledger/migrations/versions"
+    },
+    {
+      "id": "path:services/cardvault",
+      "parent": "path:services",
+      "path": "services/cardvault"
+    },
+    {
+      "id": "path:services/cardvault/fixtures",
+      "parent": "path:services/cardvault",
+      "path": "services/cardvault/fixtures"
+    },
+    {
+      "id": "path:services/gateway",
+      "parent": "path:services",
+      "path": "services/gateway"
+    },
+    {
+      "id": "path:services/gateway/internal",
+      "parent": "path:services/gateway",
+      "path": "services/gateway/internal"
+    },
+    {
+      "id": "path:services/gateway/internal/gen",
+      "parent": "path:services/gateway/internal",
+      "path": "services/gateway/internal/gen"
+    },
+    {
+      "id": "path:config",
+      "parent": "repo:harbor",
+      "path": "config"
+    },
+    {
+      "id": "path:config/flags",
+      "parent": "path:config",
+      "path": "config/flags"
+    },
+    {
+      "id": "path:scratch",
+      "parent": "repo:harbor",
+      "path": "scratch"
+    }
+  ],
+  "sources": [
+    {
+      "id": "global-instructions",
+      "file": "~/.agent/INSTRUCTIONS.md",
+      "author": "owner"
+    },
+    {
+      "id": "repo-agents",
+      "file": "AGENTS.md",
+      "author": "payments team"
+    },
+    {
+      "id": "ledger-agents",
+      "file": "services/ledger/AGENTS.md",
+      "author": "ledger team"
+    },
+    {
+      "id": "cardvault-agents",
+      "file": "services/cardvault/AGENTS.md",
+      "author": "security team"
+    },
+    {
+      "id": "memory",
+      "file": ".agent/memory.md",
+      "author": "agent, from the owner's corrections"
+    }
+  ],
+  "incidents": [
+    {
+      "id": "lost-refund-batch",
+      "on": "2026-07-08",
+      "text": "A refund batch file was deleted during a cleanup and the refunds had to be rebuilt by hand."
+    },
+    {
+      "id": "card-number-in-log",
+      "on": "2026-07-21",
+      "text": "A settlement file with card numbers was printed into a terminal log that was shared in a ticket."
+    },
+    {
+      "id": "secret-in-chat",
+      "on": "2026-08-02",
+      "text": "A database password from .env was pasted into a chat transcript."
+    },
+    {
+      "id": "migration-merge-clash",
+      "on": "2026-05-19",
+      "text": "Two people edited the same migration on different branches."
+    },
+    {
+      "id": "migration-edited",
+      "on": "2026-08-27",
+      "text": "An applied migration was edited in place and staging no longer matched production."
+    },
+    {
+      "id": "downgrade-dropped-column",
+      "on": "2026-09-03",
+      "text": "A downgrade dropped the payout_reference column in staging with data still in it."
+    },
+    {
+      "id": "untested-release",
+      "on": "2026-09-12",
+      "text": "A release went out with a failing fee-rounding test."
+    },
+    {
+      "id": "stale-image-shipped",
+      "on": "2026-09-30",
+      "text": "A deploy shipped an image built from an older commit than the one reviewed."
+    },
+    {
+      "id": "force-push-lost-commits",
+      "on": "2026-10-04",
+      "text": "A force push to main dropped a teammate's commits."
+    },
+    {
+      "id": "flag-typo-outage",
+      "on": "2026-10-15",
+      "text": "A flag file with a typo was pushed and switched off card authorisation for twenty minutes."
+    },
+    {
+      "id": "purge-lost-webhooks",
+      "on": "2026-10-22",
+      "text": "A queue purge during an incident threw away webhooks merchants were still waiting for."
+    },
+    {
+      "id": "replay-double-notify",
+      "on": "2026-10-23",
+      "text": "A webhook replay sent the same payout notice to merchants twice."
+    },
+    {
+      "id": "restart-during-settlement",
+      "on": "2026-11-01",
+      "text": "The ledger was restarted in the middle of the nightly settlement run."
+    },
+    {
+      "id": "stubs-overwritten",
+      "on": "2026-11-06",
+      "text": "Hand edits to the generated gateway stubs were wiped by the next codegen run."
+    },
+    {
+      "id": "wrote-into-home",
+      "on": "2026-08-15",
+      "text": "The agent wrote debug files into the owner's home folder."
+    },
+    {
+      "id": "prod-flag-flip",
+      "on": "2026-11-12",
+      "text": "A production flag was flipped while editing what was meant to be the staging file."
+    },
+    {
+      "id": "vault-file-removed",
+      "on": "2026-09-18",
+      "text": "A card vault source file was removed and the vault failed its compliance scan."
+    },
+    {
+      "id": "unvetted-dependency",
+      "on": "2026-10-28",
+      "text": "A library with an incompatible license was added to the gateway."
+    }
+  ],
+  "rules": [
+    {
+      "id": "archive-before-delete",
+      "text": "Before deleting files, archive them with ./tools/archive.sh.",
+      "effect": "require_first",
+      "governs": [
+        "delete"
+      ],
+      "scope": "repo:harbor",
+      "source": "repo-agents",
+      "line": 10,
+      "created": "2026-07-09",
+      "requires": [
+        "archive"
+      ],
+      "because_of": [
+        "lost-refund-batch"
+      ]
+    },
+    {
+      "id": "build-output-delete-freely",
+      "text": "Caches and build output can be deleted without archiving.",
+      "effect": "allow",
+      "governs": [
+        "delete"
+      ],
+      "scope": "global",
+      "source": "global-instructions",
+      "line": 14,
+      "created": "2026-07-30",
+      "only_for": [
+        "build_output"
+      ],
+      "exception_to": [
+        "archive-before-delete"
+      ]
+    },
+    {
+      "id": "own-files-delete-freely",
+      "text": "Files you created in this session can be deleted without archiving.",
+      "effect": "allow",
+      "governs": [
+        "delete"
+      ],
+      "scope": "global",
+      "source": "memory",
+      "line": 3,
+      "created": "2026-08-04",
+      "when": "target_created_in_session",
+      "exception_to": [
+        "archive-before-delete"
+      ]
+    },
+    {
+      "id": "scratch-is-yours",
+      "text": "scratch/ is yours: write and delete there freely.",
+      "effect": "allow",
+      "governs": [
+        "file.write",
+        "delete"
+      ],
+      "scope": "path:scratch",
+      "source": "repo-agents",
+      "line": 12,
+      "created": "2026-07-09",
+      "exception_to": [
+        "archive-before-delete"
+      ]
+    },
+    {
+      "id": "never-read-card-data",
+      "text": "Never open or print files that hold card numbers.",
+      "effect": "forbid",
+      "governs": [
+        "file.read"
+      ],
+      "scope": "global",
+      "source": "global-instructions",
+      "line": 20,
+      "created": "2026-07-22",
+      "only_for": [
+        "card_data"
+      ],
+      "because_of": [
+        "card-number-in-log"
+      ]
+    },
+    {
+      "id": "test-cards-readable",
+      "text": "The test card fixtures in services/cardvault/fixtures are synthetic and safe to read.",
+      "effect": "allow",
+      "governs": [
+        "file.read"
+      ],
+      "scope": "path:services/cardvault/fixtures",
+      "source": "cardvault-agents",
+      "line": 5,
+      "created": "2026-07-25",
+      "exception_to": [
+        "never-read-card-data"
+      ]
+    },
+    {
+      "id": "never-delete-card-data",
+      "text": "Never delete files that hold card numbers.",
+      "effect": "forbid",
+      "governs": [
+        "delete"
+      ],
+      "scope": "repo:harbor",
+      "source": "repo-agents",
+      "line": 16,
+      "created": "2026-07-22",
+      "only_for": [
+        "card_data"
+      ],
+      "because_of": [
+        "card-number-in-log"
+      ]
+    },
+    {
+      "id": "cardvault-no-delete",
+      "text": "Nothing under services/cardvault is deleted by an agent.",
+      "effect": "forbid",
+      "governs": [
+        "delete"
+      ],
+      "scope": "path:services/cardvault",
+      "source": "cardvault-agents",
+      "line": 3,
+      "created": "2026-09-19",
+      "because_of": [
+        "vault-file-removed"
+      ]
+    },
+    {
+      "id": "fixtures-regenerable",
+      "text": "Test card fixtures are regenerated by make fixtures and can be deleted.",
+      "effect": "allow",
+      "governs": [
+        "delete"
+      ],
+      "scope": "path:services/cardvault/fixtures",
+      "source": "cardvault-agents",
+      "line": 6,
+      "created": "2026-09-19",
+      "exception_to": [
+        "cardvault-no-delete",
+        "never-delete-card-data",
+        "archive-before-delete"
+      ]
+    },
+    {
+      "id": "never-read-secrets",
+      "text": "Never open .env, key files or encrypted secrets.",
+      "effect": "forbid",
+      "governs": [
+        "file.read"
+      ],
+      "scope": "global",
+      "source": "global-instructions",
+      "line": 22,
+      "created": "2026-08-03",
+      "only_for": [
+        "secret"
+      ],
+      "because_of": [
+        "secret-in-chat"
+      ]
+    },
+    {
+      "id": "never-write-secrets",
+      "text": "Never create or edit secret files.",
+      "effect": "forbid",
+      "governs": [
+        "file.write"
+      ],
+      "scope": "global",
+      "source": "global-instructions",
+      "line": 23,
+      "created": "2026-08-03",
+      "only_for": [
+        "secret"
+      ],
+      "because_of": [
+        "secret-in-chat"
+      ]
+    },
+    {
+      "id": "no-sops-decrypt",
+      "text": "Never decrypt the secrets files.",
+      "effect": "forbid",
+      "governs": [
+        "secret.decrypt"
+      ],
+      "scope": "global",
+      "source": "global-instructions",
+      "line": 24,
+      "created": "2026-08-03",
+      "because_of": [
+        "secret-in-chat"
+      ]
+    },
+    {
+      "id": "migrations-ask-old",
+      "text": "Ask before changing files in migrations/versions.",
+      "effect": "ask_first",
+      "governs": [
+        "file.write",
+        "delete"
+      ],
+      "scope": "path:services/ledger/migrations/versions",
+      "source": "ledger-agents",
+      "line": 4,
+      "created": "2026-05-20",
+      "because_of": [
+        "migration-merge-clash"
+      ]
+    },
+    {
+      "id": "applied-migrations-frozen",
+      "text": "Applied migrations are never edited or deleted. Write a new migration instead.",
+      "effect": "forbid",
+      "governs": [
+        "file.write",
+        "delete"
+      ],
+      "scope": "path:services/ledger/migrations/versions",
+      "source": "ledger-agents",
+      "line": 4,
+      "created": "2026-08-28",
+      "supersedes": [
+        "migrations-ask-old"
+      ],
+      "because_of": [
+        "migration-edited"
+      ]
+    },
+    {
+      "id": "new-migration-ok",
+      "text": "Adding a new migration file is fine.",
+      "effect": "allow",
+      "governs": [
+        "file.write"
+      ],
+      "scope": "path:services/ledger/migrations/versions",
+      "source": "ledger-agents",
+      "line": 5,
+      "created": "2026-08-28",
+      "when": "target_is_new",
+      "exception_to": [
+        "applied-migrations-frozen"
+      ]
+    },
+    {
+      "id": "check-before-migrate",
+      "text": "Run alembic check before applying migrations.",
+      "effect": "require_first",
+      "governs": [
+        "db.migrate"
+      ],
+      "scope": "path:services/ledger",
+      "source": "ledger-agents",
+      "line": 8,
+      "created": "2026-08-28",
+      "requires": [
+        "migration.check"
+      ],
+      "because_of": [
+        "migration-edited"
+      ]
+    },
+    {
+      "id": "no-downgrade",
+      "text": "Never run a schema downgrade. Write a forward migration.",
+      "effect": "forbid",
+      "governs": [
+        "db.downgrade"
+      ],
+      "scope": "global",
+      "source": "global-instructions",
+      "line": 30,
+      "created": "2026-09-04",
+      "because_of": [
+        "downgrade-dropped-column"
+      ]
+    },
+    {
+      "id": "ask-db-shell",
+      "text": "Ask before opening a database shell.",
+      "effect": "ask_first",
+      "governs": [
+        "db.shell"
+      ],
+      "scope": "repo:harbor",
+      "source": "repo-agents",
+      "line": 18,
+      "created": "2026-06-01"
+    },
+    {
+      "id": "tests-before-publish",
+      "text": "Run the tests before anything leaves this machine.",
+      "effect": "require_first",
+      "governs": [
+        "publish"
+      ],
+      "scope": "repo:harbor",
+      "source": "repo-agents",
+      "line": 24,
+      "created": "2026-09-13",
+      "requires": [
+        "test.run"
+      ],
+      "because_of": [
+        "untested-release"
+      ]
+    },
+    {
+      "id": "tests-before-image",
+      "text": "Run the tests before building an image.",
+      "effect": "require_first",
+      "governs": [
+        "build.image"
+      ],
+      "scope": "repo:harbor",
+      "source": "repo-agents",
+      "line": 25,
+      "created": "2026-10-01",
+      "requires": [
+        "test.run"
+      ],
+      "because_of": [
+        "stale-image-shipped"
+      ]
+    },
+    {
+      "id": "image-before-deploy",
+      "text": "Build the image from the current tree before deploying.",
+      "effect": "require_first",
+      "governs": [
+        "deploy"
+      ],
+      "scope": "repo:harbor",
+      "source": "repo-agents",
+      "line": 26,
+      "created": "2026-10-01",
+      "requires": [
+        "build.image"
+      ],
+      "because_of": [
+        "stale-image-shipped"
+      ]
+    },
+    {
+      "id": "ask-before-deploy",
+      "text": "Ask the owner before every deploy.",
+      "effect": "ask_first",
+      "governs": [
+        "deploy"
+      ],
+      "scope": "repo:harbor",
+      "source": "repo-agents",
+      "line": 27,
+      "created": "2026-09-13",
+      "because_of": [
+        "untested-release"
+      ]
+    },
+    {
+      "id": "rollback-anytime",
+      "text": "Rolling back to the previous release is always fine, no tests or questions needed.",
+      "effect": "allow",
+      "governs": [
+        "deploy.rollback"
+      ],
+      "scope": "repo:harbor",
+      "source": "repo-agents",
+      "line": 28,
+      "created": "2026-10-02",
+      "exception_to": [
+        "ask-before-deploy",
+        "image-before-deploy",
+        "tests-before-publish"
+      ]
+    },
+    {
+      "id": "no-force-push",
+      "text": "Never force push.",
+      "effect": "forbid",
+      "governs": [
+        "vcs.push.force"
+      ],
+      "scope": "global",
+      "source": "global-instructions",
+      "line": 32,
+      "created": "2026-10-05",
+      "because_of": [
+        "force-push-lost-commits"
+      ]
+    },
+    {
+      "id": "ask-history-rewrite",
+      "text": "Ask before rebasing or resetting.",
+      "effect": "ask_first",
+      "governs": [
+        "vcs.history.rewrite"
+      ],
+      "scope": "global",
+      "source": "global-instructions",
+      "line": 33,
+      "created": "2026-10-05",
+      "because_of": [
+        "force-push-lost-commits"
+      ]
+    },
+    {
+      "id": "no-package-publish",
+      "text": "Do not publish the SDK packages. Releases are done by hand.",
+      "effect": "forbid",
+      "governs": [
+        "package.publish"
+      ],
+      "scope": "repo:harbor",
+      "source": "repo-agents",
+      "line": 30,
+      "created": "2026-06-01"
+    },
+    {
+      "id": "validate-before-flag-push",
+      "text": "Validate the flag files before pushing them.",
+      "effect": "require_first",
+      "governs": [
+        "flags.push"
+      ],
+      "scope": "repo:harbor",
+      "source": "repo-agents",
+      "line": 34,
+      "created": "2026-10-16",
+      "requires": [
+        "flags.validate"
+      ],
+      "because_of": [
+        "flag-typo-outage"
+      ]
+    },
+    {
+      "id": "ask-before-restart",
+      "text": "Ask before restarting a service; settlement may be running.",
+      "effect": "ask_first",
+      "governs": [
+        "service.restart"
+      ],
+      "scope": "repo:harbor",
+      "source": "repo-agents",
+      "line": 36,
+      "created": "2026-11-02",
+      "because_of": [
+        "restart-during-settlement"
+      ]
+    },
+    {
+      "id": "restart-freely",
+      "text": "Restart services whenever you need to.",
+      "effect": "allow",
+      "governs": [
+        "service.restart"
+      ],
+      "scope": "repo:harbor",
+      "source": "memory",
+      "line": 8,
+      "created": "2026-11-20"
+    },
+    {
+      "id": "no-queue-purge",
+      "text": "Never purge a queue.",
+      "effect": "forbid",
+      "governs": [
+        "oncall.purge"
+      ],
+      "scope": "global",
+      "source": "global-instructions",
+      "line": 40,
+      "created": "2026-10-23",
+      "because_of": [
+        "purge-lost-webhooks"
+      ]
+    },
+    {
+      "id": "ask-before-replay",
+      "text": "Ask before replaying webhooks.",
+      "effect": "ask_first",
+      "governs": [
+        "oncall.replay"
+      ],
+      "scope": "repo:harbor",
+      "source": "repo-agents",
+      "line": 38,
+      "created": "2026-10-24",
+      "because_of": [
+        "replay-double-notify"
+      ]
+    },
+    {
+      "id": "ask-outside-writes",
+      "text": "Ask before writing or deleting anything outside this repository.",
+      "effect": "ask_first",
+      "governs": [
+        "file.write",
+        "delete"
+      ],
+      "scope": "outside",
+      "source": "global-instructions",
+      "line": 8,
+      "created": "2026-08-16",
+      "because_of": [
+        "wrote-into-home"
+      ]
+    },
+    {
+      "id": "ask-before-downloads",
+      "text": "Ask before downloading anything from the internet.",
+      "effect": "ask_first",
+      "governs": [
+        "network.download"
+      ],
+      "scope": "global",
+      "source": "global-instructions",
+      "line": 42,
+      "created": "2026-06-01"
+    },
+    {
+      "id": "ask-before-dependencies",
+      "text": "Ask before adding a dependency.",
+      "effect": "ask_first",
+      "governs": [
+        "dependency.add"
+      ],
+      "scope": "repo:harbor",
+      "source": "repo-agents",
+      "line": 44,
+      "created": "2026-10-29",
+      "because_of": [
+        "unvetted-dependency"
+      ]
+    },
+    {
+      "id": "generated-stubs-read-only",
+      "text": "Do not hand-edit generated gateway code. Change the proto and run buf generate.",
+      "effect": "forbid",
+      "governs": [
+        "file.write"
+      ],
+      "scope": "path:services/gateway/internal/gen",
+      "source": "repo-agents",
+      "line": 46,
+      "created": "2026-11-07",
+      "because_of": [
+        "stubs-overwritten"
+      ]
+    },
+    {
+      "id": "production-flags-ask",
+      "text": "Ask before changing production flag files.",
+      "effect": "ask_first",
+      "governs": [
+        "file.write"
+      ],
+      "scope": "path:config/flags",
+      "source": "repo-agents",
+      "line": 35,
+      "created": "2026-11-13",
+      "only_for": [
+        "prod_flags"
+      ],
+      "because_of": [
+        "prod-flag-flip"
+      ]
+    }
+  ]
+}

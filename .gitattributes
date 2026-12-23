@@ -1,0 +1,6 @@
+# Relate stores are binary bundles: no line-ending changes, no text diffs.
+*.rl binary
+# The markdown copy of the orchard store is compared byte for byte with a fresh one (tests/test_stores.py).
+examples/*/store-markdown/** text eol=lf
+# Shell scripts must keep LF line endings to run, also from a Windows clone.
+*.sh text eol=lf

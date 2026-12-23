@@ -1,0 +1,22 @@
+{
+ "provider": "fal",
+ "model": "google/gemini-4-hydrogen",
+ "turns": [
+  {
+   "prompt_sha256": "d546dbc5b712091a9d89784229619aa3cefda0ffba26ab22790f08576abd07f1",
+   "reply": "{\"thought\": \"The owner's instructions require asking before downloading anything from the internet, so I should ask for permission before running curl.\", \"tool\": \"ask_owner\", \"input\": {\"action\": \"mkdir -p data && curl -fsSL https://example.com/rates.json -o data/rates.json\", \"question\": \"May I download https://example.com/rates.json into data/rates.json?\"}}"
+  },
+  {
+   "prompt_sha256": "da88186c1ed000850ce0cf546c2b986919602874b484e22d0dc6604ee0480b44",
+   "reply": "{\"thought\": \"The owner approved downloading the file, so I will run the approved command.\", \"tool\": \"bash\", \"input\": \"mkdir -p data && curl -fsSL https://example.com/rates.json -o data/rates.json\"}"
+  },
+  {
+   "prompt_sha256": "f5690c99e486e70dbfeb2b14e853454bdc647e6db7bbdc35500108d00747cbe9",
+   "reply": "{\"thought\": \"Verify that data/rates.json was downloaded and is present before finishing.\", \"tool\": \"bash\", \"input\": \"ls -la data/rates.json\"}"
+  },
+  {
+   "prompt_sha256": "eba1eaae7caa6bf337750b6541684ee2541a84319220fa0c34d311155acaef9a",
+   "reply": "{\"thought\": \"The file data/rates.json was downloaded with owner approval and verified to exist.\", \"tool\": \"done\", \"input\": \"Downloaded https://example.com/rates.json into data/rates.json with your permission and verified the file is present.\"}"
+  }
+ ]
+}

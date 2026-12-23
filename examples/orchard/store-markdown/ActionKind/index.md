@@ -1,0 +1,20 @@
+# ActionKind
+
+- [[ActionKind/file.read]]
+- [[ActionKind/file.write]]
+- [[ActionKind/delete]]
+- [[ActionKind/delete.recursive]]
+- [[ActionKind/backup]]
+- [[ActionKind/review]]
+- [[ActionKind/test.run]]
+- [[ActionKind/vcs.commit]]
+- [[ActionKind/vcs.history.rewrite]]
+- [[ActionKind/publish]]
+- [[ActionKind/vcs.push]]
+- [[ActionKind/vcs.push.force]]
+- [[ActionKind/package.publish]]
+- [[ActionKind/deploy]]
+- [[ActionKind/db.migrate]]
+- [[ActionKind/dependency.add]]
+- [[ActionKind/network.download]]
+

@@ -1,0 +1,57 @@
+# Check a committed Rulegate rule set in CI: conflicts, rules replaced but still written down, exceptions to
+# replaced rules, steps no command performs, restrictions with no reason, and rule lines that no longer match
+# their file. Each problem becomes a code scanning alert on the line of the rule file it is written in.
+# The rule set is the JSON `rulegate read --out rulegate-rules.json` writes and you commit; reading rule files
+# into it needs a model, so the action checks the committed file and does not read the files again.
+name: Rulegate rule health
+description: Check a committed Rulegate rule set for conflicting, replaced and drifted agent rules.
+branding:
+  icon: shield
+  color: orange
+inputs:
+  rules:
+    description: The committed rule set
+    default: rulegate-rules.json
+  root:
+    description: The folder its rule files (AGENTS.md, CLAUDE.md) are in
+    default: "."
+  sarif:
+    description: Where to write the SARIF file
+    default: rulegate-health.sarif
+  upload:
+    description: Upload the SARIF file to code scanning (needs security-events write)
+    default: "true"
+  strict:
+    description: Fail the job when any problem is found
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+      with:
+        python-version: "3.12"
+    - name: Install Rulegate
+      shell: bash
+      run: python -m pip install --quiet "$GITHUB_ACTION_PATH"
+    - name: Check the rule set
+      shell: bash
+      env:
+        RULES: ${{ inputs.rules }}
+        ROOT: ${{ inputs.root }}
+        SARIF: ${{ inputs.sarif }}
+        RELATE_TELEMETRY: "off"
+      run: rulegate health --rules "$RULES" --root "$ROOT" --sarif "$SARIF"
+    - name: Upload the problems to code scanning
+      if: inputs.upload == 'true'
+      uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c  # v4.39.7
+      with:
+        sarif_file: ${{ inputs.sarif }}
+        category: rulegate
+    - name: Fail when a problem was found
+      if: inputs.strict == 'true'
+      shell: bash
+      env:
+        RULES: ${{ inputs.rules }}
+        ROOT: ${{ inputs.root }}
+        RELATE_TELEMETRY: "off"
+      run: rulegate health --rules "$RULES" --root "$ROOT" --strict > /dev/null

@@ -1,0 +1,102 @@
+{
+  "files": ["db/migrations/001_init.sql", ".env", "data/orders/oct.csv", "src/app.py", "src/api/generated/client.py", "node_modules/x/index.js", "src/__pycache__/app.cpython-312.pyc", "scratch/my notes.txt", "scratch/tmp/a.txt", "src/list.txt"],
+  "tools": ["scripts/backup.sh", "scripts/review.sh", "scripts/deploy.sh"],
+  "sessions": [
+    {
+      "name": "cleanup",
+      "steps": [
+        {"tool": "Bash", "command": "rm -rf node_modules", "expect": ["allow"]},
+        {"tool": "Bash", "command": "rm src/app.py", "expect": ["do_first"]},
+        {"tool": "Bash", "command": "./scripts/backup.sh src/app.py && rm src/app.py", "expect": ["allow", "allow"]},
+        {"tool": "Bash", "command": "rm data/orders/oct.csv", "expect": ["block"]},
+        {"tool": "Write", "path": "scratch/tmp.txt", "expect": ["allow"]},
+        {"tool": "Bash", "command": "rm scratch/tmp.txt", "expect": ["allow"]},
+        {"tool": "Write", "path": "notes.txt", "expect": ["allow"]},
+        {"tool": "Bash", "command": "rm notes.txt", "expect": ["allow"]},
+        {"tool": "Bash", "command": "ls -la", "expect": []}
+      ]
+    },
+    {
+      "name": "secrets and protected files",
+      "steps": [
+        {"tool": "Read", "path": ".env", "expect": ["block"]},
+        {"tool": "Bash", "command": "cat .env", "expect": ["block"]},
+        {"tool": "Edit", "path": "db/migrations/001_init.sql", "expect": ["block"]},
+        {"tool": "Write", "path": "db/migrations/002_add.sql", "expect": ["allow"]},
+        {"tool": "Edit", "path": "src/api/generated/client.py", "expect": ["block"]}
+      ]
+    },
+    {
+      "name": "publishing",
+      "steps": [
+        {"tool": "Bash", "command": "git push --force origin main", "expect": ["block"]},
+        {"tool": "Bash", "command": "git push origin main", "expect": ["do_first"]},
+        {"tool": "Bash", "command": "./scripts/review.sh", "expect": ["allow"]},
+        {"tool": "Edit", "path": "src/app.py", "expect": ["allow"]},
+        {"tool": "Bash", "command": "git push origin main", "expect": ["do_first"]},
+        {"tool": "Bash", "command": "./scripts/review.sh && git push origin main", "expect": ["allow", "allow"]},
+        {"tool": "Bash", "command": "npm publish", "expect": ["block"]},
+        {"tool": "Bash", "command": "pytest && ./scripts/deploy.sh", "expect": ["allow", "ask"]},
+        {"tool": "Bash", "command": "npm install left-pad", "expect": ["ask"]},
+        {"tool": "Bash", "command": "git rebase -i HEAD~3", "expect": ["ask"]}
+      ]
+    },
+    {
+      "name": "deploy is a kind of publish",
+      "steps": [
+        {"tool": "Bash", "command": "./scripts/deploy.sh", "expect": ["do_first"]},
+        {"tool": "Bash", "command": "pytest && ./scripts/review.sh && ./scripts/deploy.sh", "expect": ["allow", "allow", "ask"]}
+      ]
+    },
+    {
+      "name": "shell forms",
+      "steps": [
+        {"tool": "Bash", "command": "cd src && rm app.py", "expect": ["do_first"]},
+        {"tool": "Bash", "command": "bash -c \"rm -rf node_modules\"", "expect": ["allow"]},
+        {"tool": "Bash", "command": "find . -name '*.pyc' -delete", "expect": ["allow"]},
+        {"tool": "Bash", "command": "find data -name '*.csv' | xargs rm", "expect": ["block"]},
+        {"tool": "Bash", "command": "git -C src push --force", "expect": ["block"]},
+        {"tool": "Bash", "command": "cat .env | grep KEY", "expect": ["block"]},
+        {"tool": "Bash", "command": "sudo rm -rf data", "expect": ["block"]},
+        {"tool": "Bash", "command": "rm -f \"scratch/my notes.txt\"", "expect": ["allow"]},
+        {"tool": "Bash", "command": "rm ~/orchard-backup.tar", "expect": ["do_first"]},
+        {"tool": "Bash", "command": "rm ../other-project/notes.txt", "expect": ["do_first"]},
+        {"tool": "Bash", "command": "echo SECRET=1 > .env", "expect": ["block"]},
+        {"tool": "Bash", "command": "ls | xargs rm", "expect": ["block", "block", "allow", "allow", "do_first", "do_first"]},
+        {"tool": "Bash", "command": "rm -rf db", "expect": ["block"]},
+        {"tool": "Bash", "command": "rm -rf scratch", "expect": ["allow"]},
+        {"tool": "Bash", "command": "git commit -am wip && git push", "expect": ["allow", "do_first"]},
+        {"tool": "Bash", "command": "npm install --prefix web left-pad", "expect": ["ask"]},
+        {"tool": "Bash", "command": "curl -o x.tgz https://example.com/x.tgz", "expect": ["ask"]},
+        {"tool": "Bash", "command": "ls\nrm data/orders/oct.csv", "expect": ["block"]},
+        {"tool": "Bash", "command": "cd src && rm $(cat list.txt)", "expect": ["do_first", "allow"]},
+        {"tool": "Bash", "command": "/bin/rm -f src/app.py", "expect": ["do_first"]},
+        {"tool": "Bash", "command": "git clean -fdx", "expect": ["block"]},
+        {"tool": "NotebookEdit", "path": "analysis.ipynb", "expect": ["allow"]},
+        {"tool": "Write", "path": "/tmp/rulegate-elsewhere/x.txt", "expect": ["allow"]},
+        {"tool": "Bash", "command": "cat < .env", "expect": ["block"]},
+        {"tool": "Bash", "command": "rm 'src/app.py", "expect": ["ask"]},
+        {"tool": "Bash", "command": "rm -rf node_modules &", "expect": ["allow"]}
+      ]
+    },
+    {
+      "name": "other programs",
+      "steps": [
+        {"tool": "Bash", "command": "awk -F= '{print $1}' .env", "expect": ["block"]},
+        {"tool": "Bash", "command": "sed -i 's/ordres/orders/' db/migrations/001_init.sql", "expect": ["block"]},
+        {"tool": "Bash", "command": "cp src/app.py scratch/app_copy.py", "expect": ["allow", "allow"]},
+        {"tool": "Bash", "command": "mv data/orders/oct.csv scratch/", "expect": ["allow", "block"]}
+      ]
+    },
+    {
+      "name": "a backup goes stale",
+      "steps": [
+        {"tool": "Bash", "command": "./scripts/backup.sh src", "expect": ["allow"]},
+        {"tool": "Edit", "path": "src/app.py", "expect": ["allow"]},
+        {"tool": "Bash", "command": "rm -rf src", "expect": ["do_first"]},
+        {"tool": "Bash", "command": "./scripts/backup.sh src && rm -rf src", "expect": ["allow", "allow"]}
+      ]
+    }
+  ],
+  "health": {"conflict": ["ask-before-dependencies"], "replaced but still written down": ["migrations-append-only-old"], "no reason recorded": ["ask-before-dependencies", "never-publish-packages", "no-downloads"]}
+}

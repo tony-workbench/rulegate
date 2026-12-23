@@ -1,0 +1,14 @@
+# Fails a commit when the committed rule set has a health problem, or a rule file no longer says what it holds.
+#   - repo: https://github.com/tony-workbench/rulegate
+#     rev: main
+#     hooks:
+#       - id: rulegate-health
+#         args: [rulegate-rules.json]   # the rule set you committed (rulegate read --out rulegate-rules.json)
+- id: rulegate-health
+  name: Rulegate rule health
+  description: Check a committed Rulegate rule set for conflicting, replaced and drifted agent rules.
+  entry: rulegate health --strict --rules
+  args: [rulegate-rules.json]
+  language: python
+  files: (^|/)(AGENTS\.md|CLAUDE\.md|rulegate-rules\.json)$
+  pass_filenames: false
