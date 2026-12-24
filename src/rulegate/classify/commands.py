@@ -207,6 +207,8 @@ class CommandReader:
             words += [(w[3:], "") for w in tokens[1:] if w.startswith("if=")]  # dd if=FILE reads FILE
         if code is not None:
             words += [(w, unknown) for w in re.findall(r"[\w./~-]+", code)]
+        # `for f in .env x.pem; do base64 "$f"; done` reads each file the variable holds.
+        words = [(filled, unclear) for word, unclear in words for filled in self.variable_words(word, cwd)]
         for word, unclear in words:
             if word.startswith("-") or "$" in word or "`" in word or "://" in word:
                 continue
@@ -433,6 +435,9 @@ class CommandReader:
     # find options that do something to the files rather than list them.
     FIND_ACTIONS = {"-delete", "-exec", "-execdir", "-ok", "-okdir", "-fprint", "-fprint0", "-fprintf", "-fls"}
 
+    # git ls-files options that choose which files it names, and leave each name on a line of its own.
+    LS_FILES_PLAIN = {"-z", "-c", "--cached", "-o", "--others", "--exclude-standard", "-m", "--modified", "-d", "--deleted"}
+
     def listing(self, stages: list[list[str]], cwd: str) -> list[str] | None:
         """The files a pipeline that only lists files prints (`find DIR ...`, `ls DIR/*.txt | tail -n +2`,
         `git ls-files --others DIR`): every file it may print, read from the disk. None when the pipeline
@@ -483,6 +488,13 @@ class CommandReader:
             return out
         if program == "git" and git_sub(tokens) == "ls-files":
             words = tokens[tokens.index("ls-files") + 1:]
+            options = {w for w in (words[:words.index("--")] if "--" in words else words) if w.startswith("-")}
+            if options <= self.LS_FILES_PLAIN and tokens[1] == "ls-files":
+                # git says which files it prints: without -o only those it tracks (not .env), and '*.csv' at any depth.
+                listed = self.git(cwd, "ls-files", "-z", *words)
+                if isinstance(listed, str):
+                    out = list(dict.fromkeys(p for p in listed.split("\0") if p))
+                    return out if len(out) <= LISTED_FILES else None
             paths, at = [], 0
             while at < len(words):
                 word = words[at]

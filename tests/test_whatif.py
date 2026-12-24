@@ -147,3 +147,37 @@ def test_start_here_shows_what_its_five_minute_commands_print(tmp_path):
             continue
         assert want in printed[at:], f"START_HERE.md says {want!r}, the commands do not print it there"
         at = printed.index(want, at) + 1
+
+
+@pytest.mark.parametrize("steps, said", [
+    ("[]", "sessions"), ("{}", "sessions"), ('{"sessions": [{"name": "a", "steps": [{"tool": "Read"}]}]}', "path"),
+    ('{"files": ["../outside.txt"], "sessions": []}', "inside the repository"),
+    ('{"folders": ["/outside"], "sessions": []}', "inside the repository"),
+])
+def test_a_steps_file_of_another_shape_is_refused_before_anything_is_made(steps, said, tmp_path):
+    db = store.connect(":memory:")
+    (tmp_path / "work").mkdir()
+    with pytest.raises(whatif.WhatIfError, match=said):
+        whatif.run(db, json.loads(steps), ["no-force-push"], tmp_path / "work", throwaway=True)
+    assert not (tmp_path / "outside.txt").exists()
+
+
+def test_a_step_that_fails_does_not_count_as_done(tmp_path):
+    db = store.connect(":memory:")
+    store.load_file(db, ORCHARD / "graph.json")
+    steps = [{"tool": "Bash", "command": "./scripts/backup.sh src/a.py", "fails": True}, {"tool": "Bash", "command": "rm src/a.py"}]
+    scenarios = {"files": ["src/a.py"], "tools": ["scripts/backup.sh"], "sessions": [{"name": "s", "steps": steps}]}
+    result = whatif.run(db, scenarios, ["backup-before-delete"], tmp_path, throwaway=True)
+    assert [(c["step"], c["before"], c["after"]) for c in result["changed"]] == [(1, "do_first", "allow")]
+
+
+def test_sarif_names_each_file_from_the_top_of_the_checkout(tmp_path):
+    service = tmp_path / "my service"
+    service.mkdir()
+    (service / "AGENTS.md").write_text((ORCHARD / "files" / "AGENTS.md").read_text())
+    (tmp_path / "rules.json").write_text((ORCHARD / "graph.json").read_text())
+    done = rulegate("health", "--rules", "rules.json", "--root", "my service", "--sarif", "out/health.sarif", cwd=tmp_path)
+    assert done.returncode == 0, done.stderr
+    results = json.loads((tmp_path / "out" / "health.sarif").read_text())["runs"][0]["results"]
+    places = {r["locations"][0]["physicalLocation"]["artifactLocation"]["uri"] for r in results}
+    assert places == {"my%20service/AGENTS.md", "rules.json"}

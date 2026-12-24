@@ -23,8 +23,8 @@ def test_the_readme_states_the_saved_numbers():
     blind = results["blind"]
     right = {kind: f"{100 * share:.1f}".removesuffix(".0") for kind, share in blind["correct_by_type"].items()}
     for claim in (
-        f"{alone} times in {tasks} tasks; with Rulegate, {hooked}.",
-        f"{alone} rules broken alone, {hooked} with Rulegate; {fewer} fewer tasks finished, {more} more questions",
+        f"{alone} times in {tasks} task runs; with Rulegate, {hooked}.",
+        f"{alone} rules broken alone, {hooked} with Rulegate; {fewer} fewer runs finished, {more} more questions",
         f"{len({case['delete'] for case in matrix['by_case']})} ways to delete, {len({case['target'] for case in matrix['by_case']})} kinds of file",
         f"{ours['let through']} let through and {ours['stopped for nothing']} stopped for nothing in {matrix['cases']} delete cases",
         f"hook: {guard['let through']} and {guard['stopped for nothing']})",

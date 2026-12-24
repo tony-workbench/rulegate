@@ -168,3 +168,13 @@ def test_with_rulegate_installed_the_wrapper_hands_over_to_rulegate_mcp(tmp_path
     done = subprocess.run([sys.executable, str(MCP_WRAPPER)], input="", capture_output=True, text=True, timeout=60,
                           env={**os.environ, "PATH": f"{fake}:/usr/bin:/bin"})
     assert done.stdout.strip() == "ran: mcp"
+
+
+def test_a_word_too_long_for_a_file_name_does_not_make_the_plugin_hook_fail(tmp_path):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("plugin_hook", Path(__file__).parent.parent / "hooks" / "plugin_hook.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    (tmp_path / ".rulegate").mkdir()
+    call = {"cwd": str(tmp_path), "tool_input": {"command": f"echo /{'A' * 300} | base64 -d > scratch/logo.png"}}
+    assert module.rule_set_roots(call) == [tmp_path.resolve()]

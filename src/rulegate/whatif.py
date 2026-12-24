@@ -17,7 +17,26 @@ SWITCH_OFF = "MATCH (r:Rule) WHERE r.id IN $ids SET r.status = 'retired'"
 
 
 class WhatIfError(Exception):
-    """A rule id that is not in the store, or a store that cannot be rolled back."""
+    """A rule id that is not in the store, a store that cannot be rolled back, or a steps file of another shape."""
+
+
+def check_steps(scenarios: dict) -> None:
+    """Refuse a steps file that is not a scenarios file, or that names files outside the repository: make_repo
+    makes them on this machine."""
+    if not isinstance(scenarios, dict) or not isinstance(scenarios.get("sessions"), list):
+        raise WhatIfError('the steps file is a JSON object with a list "sessions" (see examples/orchard/scenarios.json)')
+    for key in ("files", "tools", "folders"):
+        names = scenarios.get(key, [])
+        if not isinstance(names, list) or any(
+                not isinstance(n, str) or os.path.isabs(n) or os.path.normpath(n).split(os.sep)[0] == ".." for n in names):
+            raise WhatIfError(f'"{key}" in the steps file must be a list of paths inside the repository')
+    for session in scenarios["sessions"]:
+        steps = session.get("steps") if isinstance(session, dict) else None
+        if not isinstance(steps, list) or not isinstance(session.get("name"), str) or not all(
+                isinstance(s, dict) and isinstance(s.get("tool"), str)
+                and isinstance(s.get("command" if s["tool"] == "Bash" else "path"), str) for s in steps):
+            raise WhatIfError('every session in the steps file needs a "name" and "steps", each with a "tool" and its '
+                              '"command" (Bash) or "path"')
 
 
 def counts(db: Db) -> tuple[int, int]:
@@ -50,7 +69,8 @@ def decide_all(db: Db, scenarios: dict, root: Path | str, tag: str) -> list[dict
     out = []
     for session in scenarios["sessions"]:
         for number, step in enumerate(session["steps"]):
-            worst, verdicts = cli.simulate(db, call_for(step, root), str(root), f"{tag}:{session['name']}")
+            worst, verdicts = cli.simulate(db, call_for(step, root), str(root), f"{tag}:{session['name']}",
+                                           ok=not step.get("fails"))
             out.append({"session": session["name"], "step": number,
                         "text": step.get("command") or f"{step['tool']} {step['path']}",
                         "decision": worst, "rules": sorted({r["id"] for v in verdicts for r in v.decisive})})
@@ -63,6 +83,7 @@ def run(db: Db, scenarios: dict, without: list[str], root: Path | str, throwaway
     Returns {without, steps, changed: [{session, step, text, before, after, rules_before}], counts, undo}.
     `throwaway` says the store is a copy made for this run (the browser), so it is not rolled back.
     """
+    check_steps(scenarios)
     without = list(dict.fromkeys(without))
     found = set(db.execute(KNOWN, {"ids": without}).single()["ids"])
     missing = [rule for rule in without if rule not in found]

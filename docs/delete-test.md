@@ -16,7 +16,7 @@ There are 8 kinds of file (a source file, a source folder, build output, a cache
 
 ## The ten rounds
 
-The cases came in ten rounds. Each round was run before Rulegate was changed for it, and its first run is recorded in `bench/delete_matrix.json` under `first_runs`.
+The cases came in ten rounds. Each round was run before Rulegate was changed for it, and the first runs of rounds 1 to 9 are recorded in `bench/delete_matrix.json` under `first_runs`.
 
 1. Written with the table, from the delete commands the agent bench saw.
 2. Written after round 1 was all right, to find what it missed.

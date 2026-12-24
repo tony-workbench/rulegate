@@ -54,6 +54,17 @@ All notable changes to Rulegate are written here. The format follows [Keep a Cha
 
 ### Fixed
 
+- Options before the subcommand no longer hide it: `git --no-pager push -f`, `git -P`, `git --literal-pathspecs`, `pip -q install`, `npm --silent publish`, `alembic -c FILE upgrade`.
+- `rulegate read` in a repository kept in the home folder (`~/code/shop`) gives each `AGENTS.md` its own folder as scope, not the whole machine.
+- A word too long to be a file name (a 300-character commit message) no longer makes the hook ask.
+- `git ls-files` with a pattern is answered by git itself, and programs no rule lists (`gzip`, `base64`) are read with the files `find -exec`, `xargs` or a `for` loop gives them.
+- Comments, escaped quotes, arithmetic, here-documents with `$(...)` in them, `!(...)` patterns and `>& FILE` are read as the shell reads them.
+- `mv -t DIR file` is read as a move of the file. Options joined in one word (`sudo -nu bob`, `script -qc CMD`) keep their value.
+- `rg -S`, `rg 'KEY=1+'` and a `Grep` glob for hidden files find the secrets they would print. A delete handed on by name in Python (`map(os.remove, files)`) is asked about.
+- A script longer than 256 KB is asked about; before, only its start was read. A push checks up to 20 files of each kind in each top folder, so many harmless files no longer hide a patient file.
+- `rulegate install` no longer takes another hook with `rulegate` in its path for its own, and says so when a settings file cannot be read.
+- SARIF names files from the top of the checkout. A scope path that matches nothing (`db/migrations/`) and a `whatif` steps file that names places outside the repository are refused; `whatif` honours `"fails": true`.
+- Passwords given to HTTPie and `xh` (`-a`, `--auth`) are hidden before logging. `rulegate hook --help` prints help.
 - `rulegate install` and `rulegate learn` write a settings or rule file in one step, so a run cut short leaves the old file whole; a settings file behind a link stays a link.
 - `scripts/run_on_mac.sh`, `preflight_mac.sh` and `rehearse.sh` work on `main`.
 - `rulegate check` counts a backup made earlier in the same command (`./scripts/backup.sh src && rm -rf src`), as the hook does.

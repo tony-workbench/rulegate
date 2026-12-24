@@ -29,10 +29,13 @@ PATH_FIELDS = ("command", "file_path", "notebook_path", "path")
 
 
 def rule_set_root(start: str) -> "Path | None":
+    import os
     from pathlib import Path
 
-    here = Path(start).expanduser().resolve()
-    return next((p for p in (here, *here.parents) if (p / ".rulegate").is_dir()), None)
+    path = os.path.abspath(os.path.expanduser(start))
+    path = path if len(path) <= 4096 else path[:4096].rpartition("/")[0]  # nothing below this can be on disk
+    here = Path(os.path.realpath(path))  # os.path never raises for a name that is too long
+    return next((p for p in (here, *here.parents) if os.path.isdir(p / ".rulegate")), None)
 
 
 def named_paths(call: dict) -> list:

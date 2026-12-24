@@ -123,3 +123,30 @@ def test_a_settings_file_behind_a_link_stays_a_link_and_is_written_whole(tmp_pat
     with pytest.raises(OSError, match="No space"):
         store.write_whole(link, "half")
     assert kept.read_text() == before and [p.name for p in kept.parent.iterdir()] == ["settings.json"]
+
+
+def test_a_hook_that_only_has_the_words_in_its_path_is_somebody_elses(tmp_path):
+    root = project(tmp_path)
+    theirs = {"matcher": "Write", "hooks": [{"type": "command", "command": "/home/me/rulegate/.claude/hooks/format.sh"}]}
+    path = root / ".claude" / "settings.json"
+    path.write_text(json.dumps({"hooks": {"PreToolUse": [theirs], "PostToolUse": [{"matcher": "Bash", "hooks": None}]}}))
+    assert install.run(root, yes=True, out=lambda _: None)
+    entries = json.loads(path.read_text())["hooks"]["PreToolUse"]
+    assert entries[0] == theirs and entries[1]["hooks"][0]["command"] == "rulegate hook"
+
+
+@pytest.mark.parametrize("command", ["rulegate hook", "/opt/venv/bin/rulegate hook", "uv run rulegate hook",
+                                     "python3 -m rulegate.cli hook", "'/my tools/rulegate' hook"])
+def test_every_way_to_start_the_hook_counts_as_installed(command):
+    assert install.runs_rulegate(command)
+
+
+def test_settings_keep_their_letters_and_an_unreadable_file_is_reported(tmp_path):
+    root, shown = project(tmp_path), []
+    path = root / ".claude" / "settings.json"
+    path.write_text('{"env": {"NAME": "caf\u00e9 \u6d4b\u8bd5"}}', encoding="utf-8")
+    assert install.run(root, yes=True, out=lambda _: None)
+    assert "caf\u00e9 \u6d4b\u8bd5" in path.read_text(encoding="utf-8")
+    path.write_bytes(b"\xff\xfe")
+    assert not install.run(root, yes=True, out=shown.append)
+    assert "could not be read" in shown[0] and "Nothing written." in shown[0]

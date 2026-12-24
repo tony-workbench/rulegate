@@ -540,13 +540,17 @@ def test_the_plugin_hook_asks_when_rulegate_takes_too_long(repo, tmp_path):
     ("curl -H 'Cookie: session=FAKECOOKIE111; theme=dark' https://example.test", "FAKECOOKIE111"),
     ("curl -H 'cookie:sid=FAKECOOKIE112' https://example.test", "FAKECOOKIE112"),
     ("git clone https://FAKETOK113abcdef@example.test/x.git", "FAKETOK113abcdef"),
+    ("http -a bob:FAKEPASS114 https://example.test/a", "FAKEPASS114"),
+    ("https --auth=bob:FAKEPASS115 example.test/a", "FAKEPASS115"),
+    ("xh -A bearer -a FAKETOK116 example.test/a", "FAKETOK116"),
 ])
 def test_redact_hides_more_passwords_and_tokens(command, secret):
     hidden = gate.redact(command)
     assert secret not in hidden and "[hidden]" in hidden
 
 
-@pytest.mark.parametrize("command", ["sort -u a:b", "sort -u -t: -k1,1 a:b", "uniq -u x:y",
+@pytest.mark.parametrize("command", ["sort -u a:b", "sort -u -t: -k1,1 a:b", "uniq -u x:y", "http example.test/a -b",
+                                     "curl https://example.test/a -a -T notes.txt ftp://example.test/",
                                      "git clone ssh://git@example.test/x.git"])
 def test_redact_leaves_user_colon_words_alone_outside_curl(command):
     assert gate.redact(command) == command
@@ -582,3 +586,11 @@ def test_reading_the_store_through_relate_read_only_is_not_a_change(repo, comman
 ])
 def test_other_relate_uses_of_the_store_are_still_asked(repo, command):
     assert store_change(repo, command) is not None
+
+
+@pytest.mark.parametrize("path", ["db/migrations/", "./db/migrations", "db//migrations", "../db", ".", 5])
+def test_a_scope_whose_path_matches_no_file_is_refused(path):
+    data = json.loads((ROOT / "examples" / "orchard" / "graph.json").read_text())
+    next(s for s in data["scopes"] if s["id"] == "path:db/migrations")["path"] = path
+    with pytest.raises(store.RuleSetError, match="path:db/migrations"):
+        store.load(store.connect(":memory:"), data)

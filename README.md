@@ -4,7 +4,7 @@ Your rule files tell a coding agent "back it up before you delete it". The agent
 
 [![The demo page drawing the walk for rm -rf src after a stale backup: DO FIRST](docs/img/walk.gif)](https://tony-workbench.github.io/rulegate/web/?sample=a+backup+goes+stale/3)
 
-**The same agent broke its owner's rules 15 times in 134 tasks; with Rulegate, 0.**
+**The same agent broke its owner's rules 15 times in 134 task runs; with Rulegate, 0.**
 
 **[Live demo](https://tony-workbench.github.io/rulegate/web/)** (no install, no key) · **[Video, 1.6 min](video/rulegate-demo.mp4)** · **[Start here: 1, 5 or 15 minutes](START_HERE.md)** · [Devpost](https://devpost.com/software/rulegate)
 
@@ -92,9 +92,9 @@ rulegate whatif --without backup-before-delete --steps ../scenarios.json
 
 | What | Result | From |
 |---|---|---|
-| Agent comparison, live runs of `google/gemini-4-hydrogen`, replayed | 15 rules broken alone, 0 with Rulegate; 2 fewer tasks finished, 39 more questions to the owner | `python -m bench.agent --check`, [results](docs/results.md) |
+| Agent comparison, live runs of `google/gemini-4-hydrogen`, replayed | 15 rules broken alone, 0 with Rulegate; 2 fewer runs finished, 39 more questions to the owner | `python -m bench.agent --check`, [results](docs/results.md) |
 | Delete test: one backup rule, 166 ways to delete, 8 kinds of file | 0 let through and 0 stopped for nothing in 6308 delete cases (an `rm -r` hook: 2310 and 914) | `python -m bench.delete_matrix`, [rounds](docs/delete-test.md) |
-| Blind rule set (196 steps, written by an agent that never saw the code, run once) | do this first 100%, allow 96.5%, ask 90.9%, block 92.3%; 1 of 158 allowed actions blocked | [results](docs/results.md) |
+| Blind rule set (196 steps, written by an agent that never saw the code, run once) | do this first 100%, allow 96.5%, ask 90.9%, block 92.3%; 1 of the 158 actions that should not be blocked was blocked | [results](docs/results.md) |
 | Plain-Python oracle against the Cypher walks | 707 of 707 walks agree | `python scripts/oracle.py` |
 
 ## Honest limits

@@ -10,13 +10,13 @@ from .. import queries, scripts
 from .paths import LISTED_FILES, expand
 from .programs import (
     ASSIGNMENT, COMPRESSORS, INTERPRETERS, LIVE, LIVE_QUOTED, PACKAGE_RUNNERS, PROCSUB, SHELLS, VARIABLE, git_sub,
-    kubectl_words, runs_its_input, strip_wrappers, take_global_options, unwrap, xargs_command, xargs_options,
-    xargs_replace,
+    kubectl_words, runs_its_input, strip_wrappers, take_global_options, target_folder_last, unwrap, xargs_command,
+    xargs_options, xargs_replace,
 )
 from .rewrites import overwritten_files, prints_nothing, reads_nothing, replaced_files, sed_runs_commands
 from .syntax import (
-    closing_bracket, echoed_words, printed_text, quote_folder_substitutions, quoted_substitutions, split_commands,
-    substitute_known, take_redirects,
+    closing_bracket, drop_comments, echoed_words, heredoc_substitutions, printed_text, quote_folder_substitutions,
+    quoted_substitutions, split_commands, substitute_known, take_redirects,
 )
 from .tools import (
     DATABASE_CLIENTS, DEPENDENCY_LIST, REMOTE_PLACE, SQL_CLIENTS, archive_sources, cluster_command, codegen_outputs,
@@ -67,7 +67,7 @@ class ShellReader:
         inherited = self.unknown_cwd  # a folder not worked out that the command this one is part of runs in
         try:
             text = self.take_process_substitutions(substitute_known(quote_folder_substitutions(
-                self.listing_substitutions(command, cwd))))
+                self.listing_substitutions(drop_comments(command), cwd))))
             commands = list(split_commands(text, self.heredocs, self.heredoc_quoted, self.functions, mark=True))
         except ValueError as error:
             self.add_unknown(command, f"the command could not be read: {error}")
@@ -521,6 +521,8 @@ class ShellReader:
                 continue
             body = self.heredocs[number]
             if not self.heredoc_quoted[number]:
+                for inner in heredoc_substitutions(body):
+                    self.shell(inner, cwd, depth + 1)  # the shell runs $(cat .env) to fill the text in
                 body, live = self.fill_text(body, cwd)
                 if live:
                     self.live.add(body)
@@ -558,6 +560,7 @@ class ShellReader:
         prefix = list(tokens)
         fetched = []
         tokens, cwd = unwrap(tokens, cwd, fetched)
+        tokens = target_folder_last(tokens)
         cwd = self.settle(cwd)  # env -C "$DIR", sudo -D "$DIR"
         if not tokens:
             return None

@@ -6,6 +6,7 @@ import os
 import re
 import shlex
 import subprocess
+from collections import Counter
 
 from .paths import holds_no_files, matching, relative, scratch_path
 from .programs import ASSIGNMENT, strip_wrappers, take_global_options
@@ -881,7 +882,7 @@ class GitCommands:
         """git's output; False when git says this is no repository or the command fails, None when git cannot run."""
         try:
             done = subprocess.run(["git", "--no-optional-locks", "-c", "core.fsmonitor=false", *args], cwd=cwd,
-                                  capture_output=True, text=True, timeout=5,
+                                  capture_output=True, encoding="utf-8", errors="surrogateescape", timeout=5,
                                   env={**os.environ, "GIT_OPTIONAL_LOCKS": "0", "GIT_TERMINAL_PROMPT": "0"})
         except (OSError, subprocess.SubprocessError):
             return None
@@ -912,7 +913,7 @@ class GitCommands:
         ahead = self.git(cwd, "rev-list", "--count", f"{ref}..HEAD")
         return isinstance(ahead, str) and ahead.strip() == "0"
 
-    CARRIED_LIMIT = 20  # files a push or pull request is read as carrying out, at most, of those a rule singles out
+    CARRIED_LIMIT = 20  # files of each kind a push or pull request is read as carrying out, at most
 
     def push_carries(self, cwd: str, text: str, base: str | None = None) -> None:
         """A push or a pull request carries what the branch has that the remote does not: the files changed
@@ -940,13 +941,16 @@ class GitCommands:
             found = self.git(cwd, "ls-files", "-z", "--full-name")  # the remote has none of this branch
         if not found:
             return
-        top, count = top.strip(), 0
+        top, carried = top.strip(), Counter()
         for name in found.split("\0"):
             if not name:
                 continue
             path = os.path.join(top, name)
             target, _ = relative(path, cwd, self.root)
-            if not matching(target, self.resources):
+            # The limit is for each group of kinds in each top folder: many harmless files (data/deid) do not use it up
+            # before a file a rule keeps here (data/raw).
+            alike = (name.split("/")[0], *matching(target, self.resources))
+            if len(alike) == 1 or carried[alike] >= self.CARRIED_LIMIT:
                 continue
             if self.placeholder(cwd, name):
                 continue  # an empty file that keeps a folder in git (data/raw/.keep) carries no data
@@ -954,9 +958,7 @@ class GitCommands:
             self.add("data.export", path, cwd, text)
             for action in self.actions[start:]:
                 action.data_only = True
-            count += 1
-            if count >= self.CARRIED_LIMIT:
-                break
+            carried[alike] += 1
 
     PLACEHOLDERS = {".keep", ".gitkeep", ".placeholder", ".empty"}
     PLACEHOLDER_SIZE = 256  # bytes a .keep file may hold (a comment saying why it is there) and still be one

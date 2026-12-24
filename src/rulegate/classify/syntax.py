@@ -141,6 +141,7 @@ def split_commands(command: str, bodies: list[str] | None = None, quoted: list[b
     text = drop_heredoc_bodies(command, bodies, quoted)
     if functions is not None:
         text = take_functions(text, functions)
+    text = widen_extglobs(text)
     if mark:
         text = mark_expansions(text)
     lexer = shlex.shlex(text, posix=True, punctuation_chars=";&|()<>")
@@ -164,6 +165,40 @@ def split_commands(command: str, bodies: list[str] | None = None, quoted: list[b
                 current.append(token)
     if current:
         yield current, None
+
+
+def widen_extglobs(text: str) -> str:
+    """Read each extended pattern outside quotes (`!(src)`, `@(a|b)`, `?(x)`, `*(x)`, `+(x)`) as `*`.
+
+    Left as they are, their brackets look like a subshell, so `rm -rf !(src)` would be an rm with no files.
+    `*` names at least the files the pattern does. `!(cmd)` where a command starts is a subshell whose
+    status is turned round, and brackets inside `(( ... ))` are arithmetic: both are left alone."""
+    if not re.search(r"[!@?*+]\(", text):
+        return text
+    states, out, at = quote_states(text), [], 0
+    while at < len(text):
+        if states[at] is None and text[at] == "\\":
+            out.append(text[at:at + 2])
+            at += 2
+            continue
+        if states[at] is None and text.startswith("((", at):
+            end = text.find("))", at)
+            end = len(text) if end < 0 else end + 2
+            out.append(text[at:end])
+            at = end
+            continue
+        if states[at] is None and text[at] in "!@?*+" and text.startswith("(", at + 1):
+            before = "".join(out).rstrip(" \t")
+            starts = not before or before[-1] in ";&|(\n" or re.search(
+                r"(?:^|[\s;&|(])(?:then|do|else|elif|if|while|until|\{)$", before) is not None
+            end = None if text[at] == "!" and starts else closing_bracket(text, at + 2)
+            if end is not None:
+                out.append("*")
+                at = end + 1
+                continue
+        out.append(text[at])
+        at += 1
+    return "".join(out)
 
 
 def quoted_substitutions(tokens: list[str]) -> list[str]:
@@ -364,8 +399,12 @@ def closing_bracket(text: str, at: int) -> int | None:
     while at < len(text):
         ch = text[at]
         if quote:
-            if ch == quote and (quote == "'" or text[at - 1] != "\\"):
+            if ch == quote:
                 quote = None
+            elif ch == "\\" and quote == '"':
+                at += 1
+        elif ch == "\\":
+            at += 1
         elif ch in "'\"":
             quote = ch
         elif ch == "(":
@@ -420,48 +459,129 @@ def operators(run: str) -> list[str]:
     return out
 
 
+HEREDOC_START = re.compile(r"""<<(-?)[ \t]*((?:'[^'\n]*'|"[^"\n]*"|\\[^\n]|[^\s;&|<>()'"\\])+)""")
+
+
+def shell_edits(text: str) -> tuple[list[tuple[int, int]], list[tuple], list[int], list[int]]:
+    """Where the shell's own reading of a command starts and stops: (comments, here-documents, joined lines, line
+    breaks). A comment is (start, end). A here-document is (start and end of its `<<WORD`, start of its body, end
+    of the line that ends it, the body, whether its end word was quoted). A joined line is where its backslash is,
+    and a line break is one outside quotes, which ends a command."""
+    comments, documents, joins, breaks = [], [], [], []
+    inside, waiting, at = [], [], 0  # the open quotes and brackets, the here-documents whose body is still to come
+    while at < len(text):
+        ch, top = text[at], inside[-1] if inside else None
+        if top in ("'", "$'"):
+            at += 1 if top == "$'" and ch == "\\" else 0
+            if ch == "'":
+                inside.pop()
+        elif ch == "\\":
+            if text.startswith("\n", at + 1):
+                joins.append(at)
+            at += 1
+        elif text.startswith(("((", "$(("), at) and text.startswith(
+                "))", end := closing_bracket(text, text.index("((", at) + 2) or len(text)):
+            at = end + 1  # arithmetic: a << or # in it is no here-document and no comment
+        elif ch == '"':
+            inside.pop() if top == '"' else inside.append('"')
+        elif text.startswith(("$(", "${"), at):
+            inside.append(text[at + 1])
+            at += 1
+        elif ch == "\n":
+            if '"' not in inside:
+                breaks.append(at)
+            for start, stop, end_word, tabs, quoted in waiting:
+                body, line_at, closed = [], at + 1, False
+                while line_at < len(text) and not closed:
+                    line_end = text.find("\n", line_at)
+                    line_end = len(text) if line_end < 0 else line_end
+                    line = text[line_at:line_end]
+                    line_at, closed = line_end + 1, line.strip() == end_word
+                    if not closed:
+                        body.append(line.lstrip("\t") if tabs else line)
+                # A here-document with no end word runs to the end of the command, as the shell reads it.
+                documents.append((start, stop, at + 1, min(line_at, len(text)),
+                                  "\n".join(body) + ("\n" if body or closed else ""), quoted))
+                at = min(line_at, len(text)) - 1
+            waiting = []
+        elif top == '"':
+            pass
+        elif top == "{":
+            if ch == "'":
+                inside.append("'")
+            elif ch == "}":
+                inside.pop()
+        elif ch == "'":
+            inside.append("$'" if text[at - 1:at] == "$" else "'")
+        elif ch == "(":
+            inside.append("(")
+        elif ch == ")" and top == "(":
+            inside.pop()
+        elif ch == "#" and (at == 0 or text[at - 1] in " \t\n;&|()"):
+            end = text.find("\n", at)
+            comments.append((at, len(text) if end < 0 else end))
+            at = comments[-1][1] - 1
+        elif text.startswith("<<<", at):
+            at += 2
+        elif match := HEREDOC_START.match(text, at):
+            word = match.group(2)
+            waiting.append((at, match.end(), re.sub(r"['\"\\]", "", word), bool(match.group(1)),
+                            re.search(r"['\"\\]", word) is not None))
+            at = match.end() - 1
+        at += 1
+    for start, stop, _, _, quoted in waiting:
+        documents.append((start, stop, len(text), len(text), "", quoted))
+    return comments, documents, joins, breaks
+
+
+def drop_comments(command: str) -> str:
+    """The command without its comments (`# don't ...`), whose quotes and brackets mean nothing to the shell."""
+    out, at = [], 0
+    for start, end in shell_edits(command)[0] if "#" in command else []:
+        out.append(command[at:start])
+        at = end
+    return "".join(out) + command[at:]
+
+
 def drop_heredoc_bodies(command: str, bodies: list[str] | None = None, quoted: list[bool] | None = None) -> str:
-    """Remove here-document bodies, join continued lines, and turn unquoted line breaks into ';'.
+    """Remove here-document bodies and comments, join continued lines, and turn unquoted line breaks into ';'.
 
     With `bodies`, each body is added to it and a placeholder word marks where it was given; `quoted`
     gets whether its end word was quoted (<<'EOF'), in which case the shell fills in nothing in it."""
-    out, end, body, literal = [], None, [], False
-    for line in command.split("\n"):
-        if end is not None:
-            if line.strip() == end:
-                end = None
-                if bodies is not None:
-                    bodies.append("\n".join(body) + "\n")
-                    if quoted is not None:
-                        quoted.append(literal)
-            else:
-                body.append(line)
-            continue
-        match = re.search(r"(?<!<)<<(?!<)-?\s*(\\?['\"]?)([A-Za-z_][A-Za-z0-9_]*)['\"]?", line)  # not a here-string, <<<
-        if match:
-            end, body, literal = match.group(2), [], bool(match.group(1))
-            mark = f" RULEGATEHEREDOC{len(bodies)} " if bodies is not None else ""
-            line = line[: match.start()] + mark + line[match.end():]
-        if out and out[-1].endswith("\\"):
-            out[-1] = out[-1][:-1] + " " + line
-        else:
-            out.append(line)
-    if end is not None and bodies is not None:
-        # A here-document with no end word runs to the end of the command, as the shell reads it.
-        bodies.append("\n".join(body) + ("\n" if body else ""))
-        if quoted is not None:
-            quoted.append(literal)
-    text, result, quote = "\n".join(out), [], None
-    for i, ch in enumerate(text):
-        if quote:
-            if ch == quote and (quote == "'" or text[i - 1] != "\\"):
-                quote = None
-        elif ch in "'\"":
-            quote = ch
-        elif ch == "\n":
-            ch = " ; "
-        result.append(ch)
-    return "".join(result)
+    comments, documents, joins, breaks = shell_edits(command)
+    edits = [(start, end, "") for start, end in comments] + [(at, at + 2, "") for at in joins]
+    edits += [(at, at + 1, " ; ") for at in breaks]
+    for start, stop, body_at, body_end, body, literal in documents:
+        edits += [(start, stop, f" RULEGATEHEREDOC{len(bodies)} " if bodies is not None else ""), (body_at, body_end, "")]
+        if bodies is not None:
+            bodies.append(body)
+            if quoted is not None:
+                quoted.append(literal)
+    out, at = [], 0
+    for start, end, text in sorted(edits):
+        out += [command[at:start], text]
+        at = max(at, end)
+    return "".join(out) + command[at:]
+
+
+def heredoc_substitutions(body: str) -> list[str]:
+    """The commands the shell runs to fill in a here-document whose end word is not quoted: `$(cmd)` and backticks."""
+    found, at = [], 0
+    while at < len(body):
+        if body[at] == "\\":
+            at += 1
+        elif body.startswith("$(", at) and not body.startswith("$((", at):
+            end = closing_bracket(body, at + 2)
+            if end is not None:
+                found.append(body[at + 2:end])
+                at = end
+        elif body[at] == "`":
+            end = body.find("`", at + 1)
+            if end > 0:
+                found.append(body[at + 1:end])
+                at = end
+        at += 1
+    return found
 
 
 def take_redirects(tokens: list[str]) -> tuple[list[str], list[tuple]]:
@@ -486,6 +606,8 @@ def take_redirects(tokens: list[str]) -> tuple[list[str], list[tuple]]:
         if token in {">&", "<&", "<>"}:
             if kept and kept[-1].isdigit():
                 kept.pop()
+            if token == ">&" and i + 1 < len(tokens) and not re.fullmatch(r"\d*-?", tokens[i + 1]):
+                redirects.append(("&>", tokens[i + 1]))  # `cmd >& FILE` sends both outputs to FILE, as `&>` does
             skip = True
             continue
         kept.append(token)

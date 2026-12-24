@@ -334,7 +334,8 @@ class DataPrograms:
         if listing:
             full = os.path.normpath(os.path.join(cwd, os.path.expanduser(listing[-1])))
             try:
-                done = subprocess.run(listing[:-1] + [full], capture_output=True, text=True, timeout=5, cwd=cwd)
+                done = subprocess.run(listing[:-1] + [full], capture_output=True, encoding="utf-8",
+                                      errors="surrogateescape", timeout=5, cwd=cwd)
                 if done.returncode == 0:
                     names = [n for n in done.stdout.splitlines() if n and not n.endswith("/")]
             except (OSError, subprocess.SubprocessError):

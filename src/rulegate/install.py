@@ -62,7 +62,7 @@ def indent_of(text: str) -> int | str:
 
 
 def dump(data: dict, old_text: str) -> str:
-    return json.dumps(data, indent=indent_of(old_text)) + "\n"
+    return json.dumps(data, indent=indent_of(old_text), ensure_ascii=False) + "\n"
 
 
 def shown(text: str, indent_from: str) -> str:
@@ -88,6 +88,25 @@ def _parsed(path, text):
     return data
 
 
+def _text(path: Path) -> str:
+    """What a settings file holds, or "" when it is not there."""
+    try:
+        return path.read_text(encoding="utf-8") if path.exists() else ""
+    except (OSError, UnicodeDecodeError) as error:
+        raise InstallError(f"{path} could not be read ({error}); fix it by hand, then run install again.") from None
+
+
+def runs_rulegate(hook_command: object) -> bool:
+    """True for a hook command that runs `rulegate hook` (or `python -m rulegate.cli hook`), however it is started. A
+    command that only has the two words in its path (~/rulegate/.claude/hooks/format.sh) is somebody else's hook."""
+    try:
+        words = shlex.split(str(hook_command))
+    except ValueError:
+        return False
+    return any(words[at + 1] == "hook" and (Path(word).name == "rulegate" or (
+        word == "rulegate.cli" and words[at - 1:at] == ["-m"])) for at, word in enumerate(words[:-1]))
+
+
 def planned(root: Path) -> dict[Path, tuple[str, str]]:
     """The files to change: {path: (old text, new text)}. Leaves anything already there in place.
 
@@ -101,7 +120,7 @@ def planned(root: Path) -> dict[Path, tuple[str, str]]:
     hook = shlex.join(hook_command)
     files = [root / ".claude" / "settings.json", root / ".claude" / "settings.local.json"]
     settings_path = files[0] if shared else files[1]
-    texts = {path: path.read_text() if path.exists() else "" for path in files}
+    texts = {path: _text(path) for path in files}
     parsed = {path: _parsed(path, texts[path]) for path in files}
     settings = parsed[settings_path]
     # PreToolUse decides; PostToolUse and PostToolUseFailure note that a call ran and whether it worked,
@@ -118,8 +137,8 @@ def planned(root: Path) -> dict[Path, tuple[str, str]]:
                 raise InstallError(f"{path}: hooks.{event} is not a list; fix it by hand, then run install again.")
         ours = [(path, h) for path in files
                 for entry in parsed[path].get("hooks", {}).get(event, []) if isinstance(entry, dict)
-                for h in entry.get("hooks", []) if isinstance(h, dict)
-                and "rulegate" in str(h.get("command", "")) and "hook" in str(h.get("command", ""))]
+                for h in (entry.get("hooks") if isinstance(entry.get("hooks"), list) else [])
+                if isinstance(h, dict) and runs_rulegate(h.get("command", ""))]
         present = bool(ours)
         for path, h in ours:
             if "timeout" not in h:  # set up before the hook had a timeout: Claude Code's default is far longer
@@ -138,7 +157,7 @@ def planned(root: Path) -> dict[Path, tuple[str, str]]:
     changes = {path: (texts[path], dump(parsed[path], texts[path])) for path in files if path in touched}
     if shared:
         mcp_path = root / ".mcp.json"
-        old_mcp = mcp_path.read_text() if mcp_path.exists() else ""
+        old_mcp = _text(mcp_path)
         mcp = _parsed(mcp_path, old_mcp)
         program, *args = command("mcp")
         if not isinstance(mcp.setdefault("mcpServers", {}), dict):

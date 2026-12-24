@@ -3,8 +3,7 @@
     python scripts/make_video.py                  # writes video/rulegate-demo.mp4
     python scripts/make_video.py --check          # also prints the narration and each scene's start
 
-The page is the one in web/, opened in a headless Chromium at 1280x720 and clicked
-through the orchard samples; what it shows is what the page decides, frame by frame
+The page is the one in web/, opened in a headless Chromium at 1280x720; what it shows is what the page decides, frame by frame
 (Chrome's screencast). The panel on the four ways in is filled from real runs of
 `rulegate check`, `rulegate hook` and `rulegate mcp` on the same rule set, made when
 the video is made. The delete test is read from bench/delete_matrix.json and the result
@@ -15,7 +14,7 @@ alone beside the agent with Rulegate, then the walk behind the decision, Neo4j, 
 ways in and the delete test.
 
 Narration: each line is a clip read by ElevenLabs in the narrator's voice (scripts/voice.py),
-kept in video/voice/ and web/voice/, so the video is rebuilt with no key. A line with no clip
+kept in web/voice/ (the tour, in the repository) and video/voice/ (the rest, not in it). A line with no clip
 and no ELEVENLABS_API_KEY is spoken by macOS `say` (voice from RULEGATE_VOICE, default
 Samantha); with neither, the video is silent. A scene lasts as long as its line. Needs ffmpeg.
 RULEGATE_FAKE_VOICE=1 (the dry run) speaks each line as a tone of the same reading

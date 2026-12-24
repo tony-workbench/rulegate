@@ -39,9 +39,14 @@ ORDER = {"allow": 0, "ask": 1, "do_first": 2, "block": 3}
 
 def find_root(start: Path | str | None = None) -> Path | None:
     """The nearest folder at or above `start` that holds a .rulegate folder."""
-    here = Path(start or os.getcwd()).resolve()
+    # os.path, not Path.resolve() and is_dir(): those raise for a name the system cannot hold, and the hook reads
+    # every word of a command as a path (a commit message of 300 characters, a base64 string).
+    path = os.path.abspath(start or os.getcwd())
+    if len(path) > 4096:
+        path = path[:4096].rpartition("/")[0]  # nothing below this can be on disk
+    here = Path(os.path.realpath(path))
     for folder in [here, *here.parents]:
-        if (folder / ".rulegate").is_dir():
+        if os.path.isdir(folder / ".rulegate"):
             return folder
     return None
 
@@ -955,7 +960,7 @@ def cmd_read(args: argparse.Namespace) -> None:
         sys.exit(f"No such file: {', '.join(missing)}")
     try:
         vocabulary = json.loads(Path(args.vocabulary or reader.DEFAULT_VOCABULARY).read_text())
-    except (OSError, json.JSONDecodeError) as error:
+    except (OSError, ValueError) as error:
         sys.exit(f"The vocabulary could not be read: {error}")
     if problem := reader.vocabulary_problem(vocabulary):
         sys.exit(f"The vocabulary {args.vocabulary or reader.DEFAULT_VOCABULARY} is not one Rulegate can use: {problem}")
@@ -1030,6 +1035,7 @@ def cmd_health(args: argparse.Namespace) -> None:
             print()
         print(f"{found} problem(s) found." if found else "No problems found.")
     if args.sarif:
+        Path(args.sarif).parent.mkdir(parents=True, exist_ok=True)
         Path(args.sarif).write_text(json.dumps(health.sarif(db, results, root, args.rules), indent=1) + "\n")
         print(f"Wrote {args.sarif} ({len(results)} result{'s' if len(results) != 1 else ''}).")
     if empty or (args.strict and found):
@@ -1068,7 +1074,7 @@ def cmd_whatif(args: argparse.Namespace) -> None:
     root = find_root() or sys.exit("No .rulegate folder here. Run: rulegate init --rules <file>")
     try:
         scenarios = json.loads(Path(args.steps).read_text())
-    except (OSError, json.JSONDecodeError) as error:
+    except (OSError, ValueError) as error:
         sys.exit(f"{args.steps}: {error}")
     db = open_graph(root)
     with tempfile.TemporaryDirectory() as work:
@@ -1134,7 +1140,7 @@ def cmd_install(args: argparse.Namespace) -> None:
 
 def main(argv: list[str] | None = None) -> int | None:
     argv = sys.argv[1:] if argv is None else list(argv)
-    if argv[:1] == ["hook"]:
+    if argv[:1] == ["hook"] and argv[1:] not in (["-h"], ["--help"]):
         return run_hook(argv[1:])
     if IMPORT_FAILURE is not None:
         raise IMPORT_FAILURE

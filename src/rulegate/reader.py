@@ -66,6 +66,9 @@ def vocabulary_problem(vocabulary: dict) -> str:
 
 def display_name(path: Path, root: Path, home: Path | None) -> str:
     path = Path(path).resolve()
+    # A repository kept in the home folder (~/code/shop) is still the repository: its AGENTS.md is not a home note.
+    if path.is_relative_to(root) and home and root != home and root.is_relative_to(home):
+        return path.relative_to(root).as_posix()
     if home and path.is_relative_to(home):
         return "~/" + path.relative_to(home).as_posix()
     if path.is_relative_to(root):

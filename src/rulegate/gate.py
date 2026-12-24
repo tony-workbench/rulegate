@@ -391,6 +391,9 @@ SECRET = re.compile(
     # curl -u user:pass, --user user:pass, -uuser:pass (only for programs where -u is a user and password)
     r"|(?P<keep5>\b(?:curl|wget|http|https|xh|aria2c|lftp|ftp)\b[^|;&\n]*?(?<![\w-])(?:-u\s*|--user[=\s]+)['\"]?[^\s:'\"]+:)"
     r"(?P<secret5>[^\s'\"]+)"
+    # http -a user:pass, --auth=user:pass, xh -A bearer -a TOKEN (HTTPie and xh)
+    r"|(?P<keep12>(?<![\w-])(?:https?|xhs?)\s[^|;&\n]*?(?<![\w-])(?:-a\s*|--auth[=\s]+)['\"]?(?:[^\s:'\"]+:)?)"
+    r"(?P<secret12>[^\s'\"]+)"
     # mysql -pPASS (a password joined to -p; -p followed by a space asks for one)
     r"|(?P<keep6>\b(?:mysql\w*|mariadb\w*)\b[^|;&\n]*?\s-p)(?P<secret6>[^\s'\"]+)"
     # Authorization: token X, Bearer X, Basic X, or the value alone

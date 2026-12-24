@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import posixpath
 import random
 import shutil
 import time
@@ -135,6 +136,12 @@ def check(db: Db, data: dict, replace: bool = False) -> None:
     for resource in data.get("resources", []):
         if not _texts(resource.get("globs")):
             raise RuleSetError(f'resource "{resource["id"]}": globs must be a list of patterns, such as [".env"]')
+    for scope in data.get("scopes", []):
+        path = scope.get("path")
+        if path is not None and path not in ("", "/") and (
+                not isinstance(path, str) or path != posixpath.normpath(path) or path == "." or path.startswith("../")):
+            raise RuleSetError(f'scope "{scope["id"]}": path {json.dumps(path)} matches no file; write it as a plain path '
+                               'from the repository root, with no "./" and no "/" at the end, such as "db/migrations"')
     for kind in data.get("kinds", []):
         name = f'kind "{kind["id"]}"'
         if not isinstance(kind.get("tools", []), list) or not all(isinstance(t, str) for t in kind.get("tools", [])):
@@ -244,6 +251,8 @@ def load_file(db: Db, path: Path | str, replace: bool = False) -> list:
         text = Path(path).read_text()
     except OSError as error:
         raise RuleSetError(f"{path}: {error.strerror.lower() if error.strerror else error}") from None
+    except UnicodeDecodeError as error:
+        raise RuleSetError(f"{path} is not a text file ({error})") from None
     try:
         data = json.loads(text)
     except json.JSONDecodeError as error:
