@@ -304,3 +304,12 @@ def test_this_repositorys_hand_written_rules_match_agents_md_line_for_line():
     lines = (root / "AGENTS.md").read_text().splitlines()
     for rule in json.loads((root / "docs" / "self" / "graph.json").read_text())["rules"]:
         assert rule["text"] in lines[rule["line"] - 1], rule["id"]
+
+
+def test_a_repository_in_the_home_folder_keeps_its_own_file_names(tmp_path):
+    root = tmp_path / "code" / "shop"
+    files = [write(root, "AGENTS.md", "- Never push.\n"), write(root, "src/AGENTS.md", "- Never delete here.\n")]
+    note = write(tmp_path, ".agent/notes.md", "- Never read keys.\n")
+    names = [reader.display_name(p, root, tmp_path) for p in [*files, note]]
+    assert names == ["AGENTS.md", "src/AGENTS.md", "~/.agent/notes.md"]
+    assert [reader.default_scope(n) for n in names] == ["repo", "src", "global"]

@@ -173,10 +173,22 @@ OUTPUT_REDIRECTS = {">", ">>", ">|", "&>", "&>>"}
 
 FIND_RUNS = {"-exec", "-execdir", "-ok", "-okdir"}
 # Options that come before a subcommand and take a value; "cwd" means the value is a folder to work in.
+_PIP_OPTIONS = {
+    "-q": "flag", "--quiet": "flag", "-v": "flag", "--verbose": "flag", "--no-cache-dir": "flag", "--no-input": "flag",
+    "--disable-pip-version-check": "flag", "--isolated": "flag", "--no-color": "flag", "--require-virtualenv": "flag",
+    "--python": "value", "--log": "value", "--proxy": "value", "--retries": "value", "--timeout": "value",
+    "--trusted-host": "value", "--cert": "value", "--client-cert": "value", "--cache-dir": "value",
+}
 GLOBAL_OPTIONS = {
-    "git": {"-C": "cwd", "-c": "value", "--git-dir": "value", "--work-tree": "cwd"},
+    # "*": what any other option before the subcommand is (git --no-pager, -P, --literal-pathspecs ...).
+    "git": {"-C": "cwd", "-c": "value", "--git-dir": "value", "--work-tree": "cwd", "--namespace": "value",
+            "--config-env": "value", "--super-prefix": "value", "--attr-source": "value", "*": "flag"},
+    "pip": _PIP_OPTIONS, "pip3": _PIP_OPTIONS,
+    "alembic": {"-c": "value", "--config": "value", "-n": "value", "--name": "value", "-x": "value",
+                "--raiseerr": "flag"},
     "make": {"-C": "cwd", "--directory": "cwd", "-f": "value"},
-    "npm": {"--prefix": "cwd"},
+    "npm": {"--prefix": "cwd", "--silent": "flag", "-s": "flag", "-q": "flag", "--quiet": "flag", "--no-audit": "flag",
+            "--no-fund": "flag", "--no-progress": "flag", "--registry": "value", "--loglevel": "value"},
     "terraform": {"-chdir": "cwd"},
     "tofu": {"-chdir": "cwd"},
     "kubectl": {"-n": "value", "--namespace": "value", "--context": "value", "--kubeconfig": "value",
@@ -331,6 +343,13 @@ def unwrap(tokens: list[str], cwd: str = ".", fetched: list | None = None) -> tu
             name, equals, inline = option.partition("=") if option.startswith("--") else (option, "", "")
             if not option.startswith("--") and len(option) > 2 and option[:2] in spec.cwd | spec.split | spec.shell:
                 name, equals, inline = option[:2], "=", option[2:]
+            elif not option.startswith("--") and option not in spec.values:
+                # `script -qc CMD`, `sudo -nu bob CMD`: the first letter that takes a value has the rest of the
+                # word as its value, or the next word when it is the last letter.
+                at = next((i for i, ch in enumerate(option) if i and "-" + ch in
+                           spec.values | spec.cwd | spec.split | spec.shell), None)
+                if at is not None:
+                    name, equals, inline = "-" + option[at], "=" if option[at + 1:] else "", option[at + 1:]
             taken = (lambda: inline) if equals else (lambda: rest.pop(0) if rest else "")
             if name in spec.cwd:
                 cwd = os.path.normpath(os.path.join(cwd, os.path.expanduser(taken())))
@@ -372,13 +391,14 @@ def take_global_options(tokens: list[str], cwd: str) -> tuple[list[str], str]:
     rest = list(tokens[1:])
     while rest and rest[0].startswith("-"):
         option, equals, inline = rest[0].partition("=")
-        if option not in options:
+        how = options.get(option, options.get("*"))
+        if how is None:
             break
         rest.pop(0)
-        if options[option] == "flag":
+        if how == "flag":
             continue
         value = inline if equals else (rest.pop(0) if rest else "")
-        if options[option] == "cwd":
+        if how == "cwd":
             cwd = os.path.normpath(os.path.join(cwd, os.path.expanduser(value)))
     return [tokens[0], *rest], cwd
 
@@ -417,6 +437,29 @@ def xargs_replace(tokens: list[str]) -> str | None:
         if name in ("-i", "--replace"):
             return value or "{}"
     return None
+
+
+def target_folder_last(tokens: list[str]) -> list[str]:
+    """`mv -t DIR a b` (also -vt DIR, -tDIR, --target-directory DIR and =DIR) as `mv a b DIR/`, the order the
+    vocabulary's patterns for mv and cp read: the sources, then where they go. Other commands stay as they are."""
+    if not tokens or os.path.basename(tokens[0]) not in ("mv", "cp", "install", "ln"):
+        return tokens
+    out, folder, rest = [tokens[0]], None, list(tokens[1:])
+    while rest:
+        word = rest.pop(0)
+        name, equals, value = word.partition("=")
+        if word == "--":
+            out += [word] + rest
+            break
+        if name.startswith("--t") and "--target-directory".startswith(name):
+            folder = value if equals else (rest.pop(0) if rest else None)
+        elif word.startswith("-") and not word.startswith("--") and "t" in word.split("S")[0]:
+            letters, _, value = word.partition("t")  # -S SUFFIX takes the rest of its word: a t in it is no option
+            folder = value or (rest.pop(0) if rest else None)
+            out += [letters] if len(letters) > 1 else []
+        else:
+            out.append(word)
+    return out + [os.path.join(folder, "")] if folder else tokens
 
 
 def forced(tokens: list[str]) -> bool:

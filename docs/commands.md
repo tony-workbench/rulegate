@@ -26,11 +26,11 @@ Relate prints the extension's output on one line and turns line breaks into spac
 
 ## `rulegate read`
 
-It finds every `AGENTS.md` and `CLAUDE.md` under the folder, the notes in `.agent/` and `.claude/`, and the agent folders in your home folder; pass files as arguments to read only those. A later rule that seems to contradict an earlier one is only proposed as replacing it; `--accept` takes the proposals. A line about how to work rather than which action to take, such as "write commit messages in English", is kept as a guide: `rulegate check` shows it with the decisions about its kinds, and it never blocks or asks. In the README's replay of the example files, `--home home` stands for your home folder.
+It finds every `AGENTS.md` and `CLAUDE.md` under the folder, the notes in `.agent/` and `.claude/`, and the agent folders in your home folder; pass files as arguments to read only those. A later rule that seems to contradict an earlier one is only proposed as replacing it; `--accept` takes the proposals. A line about how to work rather than which action to take, such as "write commit messages in English", is kept as a guide: `rulegate check` shows it with the decisions about its kinds, and it never blocks or asks. In the [guide's](guide.md#setup-and-run) replay of the example files, `--home home` stands for your home folder.
 
 ## Rule health in CI
 
-`action.yml` is a GitHub Action that runs `rulegate health --rules` on a committed rule set and uploads the problems to code scanning; inputs `rules` (default `rulegate-rules.json`), `root`, `sarif`, `upload` (`true`) and `strict` (`true`). `.pre-commit-hooks.yaml` offers the hook `rulegate-health`, which runs `rulegate health --strict --rules rulegate-rules.json`. Examples are in the [guide](guide.md#check-rule-files-in-ci).
+`action.yml` is a GitHub Action that runs `rulegate health --rules` on a committed rule set and uploads the problems to code scanning; inputs `rules` (default `rulegate-rules.json`), `root`, `sarif`, `upload` (`true`) and `strict` (`false`). `.pre-commit-hooks.yaml` offers the hook `rulegate-health`, which runs `rulegate health --strict --rules rulegate-rules.json`. Examples are in the [guide](guide.md#check-rule-files-in-ci).
 
 ## Claude Code plugin
 
@@ -57,7 +57,7 @@ rulegate health
 
 ## Neo4j
 
-`scripts/push_to_neo4j.sh` plans with `relate push --dry-run`, then pushes 164 rows: 60 nodes (21 Rule, 17 ActionKind, 7 Scope, 7 Incident, 4 Source, 4 ResourceKind) and 104 relationships. Nodes merge on `id`, so pushing again changes nothing. The README's query in Neo4j Browser shows the backup rule, the three rules that are exceptions to it, the incident behind it, its scope, the file it was stated in, the kind of action it governs and the backup it requires first. `tests/test_neo4j_push.py` checks every node and relationship, runs three actions through the gate on both stores, and pulls the graph back with `relate pull`.
+`scripts/push_to_neo4j.sh` plans with `relate push --dry-run`, then pushes 165 rows: 61 nodes (21 Rule, 17 ActionKind, 7 Scope, 7 Incident, 4 Source, 4 ResourceKind, 1 Meta) and 104 relationships. Nodes merge on `id`, so pushing again changes nothing. The [guide's query](guide.md#open-it-in-neo4j) in Neo4j Browser shows the backup rule, the three rules that are exceptions to it, the incident behind it, its scope, the file it was stated in, the kind of action it governs and the backup it requires first. `tests/test_neo4j_push.py` checks every node and relationship, runs three actions through the gate on both stores, and pulls the graph back with `relate pull`.
 
 ## Reading rule files with a model
 
@@ -78,7 +78,7 @@ Nothing reaches the store until you run `rulegate init`, so read the problems an
 
 | Variable | What it sets |
 |---|---|
-| `RULEGATE_PROVIDER`, `RULEGATE_MODEL` | The model provider and model (see the README's "API key and model") |
+| `RULEGATE_PROVIDER`, `RULEGATE_MODEL` | The model provider and model (see [API key and model](guide.md#api-key-and-model)) |
 | `GEMINI_API_KEY`, `GOOGLE_API_KEY`, `ANTHROPIC_API_KEY`, `FAL_KEY` | The key; never written anywhere |
 | `RULEGATE_SERVICE_TIER` | With `fal`, the service tier to ask for, such as `flex` (half price, a little slower) |
 | `RULEGATE_DB` | Where the store is, in place of `.rulegate/graph` under the project folder |

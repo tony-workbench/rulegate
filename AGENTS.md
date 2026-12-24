@@ -37,7 +37,8 @@ The build log (plan, scorecard, test rounds) is in `docs/dev/`.
 
 ```sh
 uv venv --python 3.12 .venv
-uv pip install --python .venv/bin/python -e . pytest
+uv pip install --python .venv/bin/python -e ".[test]"
+.venv/bin/python -m playwright install --only-shell chromium
 brew install relatedb/tap/relate
 .venv/bin/python -m pytest
 ```

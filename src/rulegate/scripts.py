@@ -894,6 +894,14 @@ def python_effects(code: str, args: list[str] = (), script: str | None = None, c
                          for k in node.keywords)
             writes += write_line(resolve(given), (lambda p: f": >> {shlex.quote(p)}") if append else write_over,
                                 f".{func.attr}()", given)
+    called = {id(n.func) for n in ast.walk(tree) if isinstance(n, ast.Call)}
+    for node in ast.walk(tree):
+        # `map(os.remove, files)`, `rm = os.remove`, `pool.submit(shutil.rmtree, d)`, `Path.unlink(p)`: a delete
+        # handed on by name, so what it is called on is not read where it is named.
+        if isinstance(node, (ast.Name, ast.Attribute)) and isinstance(node.ctx, ast.Load):
+            if (id(node) not in called and dotted(node) in PY_DELETES) or (
+                    isinstance(node, ast.Attribute) and node.attr in ("unlink", "rmdir") and is_path_maker(node.value)):
+                unclear.append(f"{ast.unparse(node)} is passed on, so what it deletes is worked out when the file runs")
     for name in connects:
         if name is None:
             write_unclear.append("it opens a database whose path is worked out when the file runs")

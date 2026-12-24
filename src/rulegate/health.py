@@ -3,6 +3,7 @@
 import json
 from collections.abc import Iterable
 from pathlib import Path
+from urllib.parse import quote
 
 from . import queries
 from .queries import Db
@@ -50,8 +51,15 @@ def slug(name: str) -> str:
 
 def sarif(db: Db, results: Iterable[tuple], root: Path, rules_file: Path | str | None = None) -> dict:
     """The problems as a SARIF 2.1.0 log. Each one points at the line of the rule file where its rule is written;
-    a rule written outside the repository (in the home folder) points at the rule set file instead."""
-    fallback = Path(rules_file).as_posix() if rules_file else "AGENTS.md"
+    a rule written outside the repository (in the home folder) points at the rule set file instead. Code scanning
+    reads each place from the top of the checkout, where health runs, so a file in `root` is named from there."""
+    here = Path.cwd().resolve()
+
+    def uri(path):
+        full = Path(path).resolve()
+        return quote((full.relative_to(here) if full.is_relative_to(here) else Path(path)).as_posix())
+
+    fallback = uri(rules_file) if rules_file else "AGENTS.md"
     checks, out = {}, []
     for name, advice, rule, message, where in results:
         checks.setdefault(slug(name), {"id": slug(name), "name": name, "shortDescription": {"text": name},
@@ -66,6 +74,10 @@ def sarif(db: Db, results: Iterable[tuple], root: Path, rules_file: Path | str |
                 file, line = row["file"], row["line"] or 1
         if file.startswith(("~", "/")) or not (Path(root) / file).is_file():
             file, line = fallback, 1
+        elif (Path(root) / file).resolve().is_relative_to(here):
+            file = uri(Path(root) / file)
+        else:
+            file = quote(file)
         out.append({"ruleId": slug(name), "level": "warning",
                     "message": {"text": (f"{rule}: " if rule else "") + message},
                     "locations": [{"physicalLocation": {"artifactLocation": {"uri": file},

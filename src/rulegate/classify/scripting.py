@@ -27,7 +27,7 @@ VIM_CODE = re.compile(r"\b(?:system|systemlist|job_start|jobstart|libcall|termop
                       r"lua|perl|ruby|tcl|mz|so|source|ter(?:minal)?|call|exe(?:cute)?|norm(?:al)?)\b")
 
 # Options that load an env file into the program's environment (node, bun, deno, uv run, docker run, compose).
-ENV_FILE_OPTIONS = {"--env-file", "--env-from-file", "--dotenv", "--dotenv-path", "--dotenv-filename"}
+ENV_FILE_OPTIONS = {"--env-file", "--env-from-file", "--from-env-file", "--dotenv", "--dotenv-path", "--dotenv-filename"}
 
 # Programs that write over the files they are given; xargs and find -exec read them once per file.
 FILE_REWRITERS = {"sed", "awk", "gawk", "mawk", "nawk", "truncate", "tee", "sort", "cp", "mv", "dd", "install",
@@ -129,8 +129,8 @@ class ScriptReader:
                          depth: int) -> bool:
         """A shell or interpreter that xargs or find -exec runs is read once for each file it is given,
         with the file where it goes: in place of the replace string ({}), or after the command. When the
-        files are not known, an unknown word takes their place, so a delete of it asks. Returns False
-        for any other program."""
+        files are not known, an unknown word takes their place, so a delete of it asks. A program no kind
+        lists (gzip, base64) is read with the files it is given named. Returns False for any other program."""
         inner = strip_wrappers(inner)
         if not inner:
             return False
@@ -138,7 +138,20 @@ class ScriptReader:
         if os.path.basename(inner[0]) not in SHELLS and scripts.program_name(inner[0]) not in INTERPRETERS:
             # A program that writes over the files it is given (sed -i, truncate, tee, cp) is read once per
             # file, as it is when the file is named, so a rewrite of kept data is its delete there too.
-            if not rewriter or files is None or len(files) > 200:
+            joined = bool(replace) and any(replace in t and t != replace for t in inner)  # {}.bak, f=@{}
+            if files is None or (not rewriter and not joined and self.match(inner + ["file"])):
+                return False
+            if not rewriter and not joined:
+                # A program no kind lists (gzip, base64, curl -F f=@{}) is read as it is when the files are named.
+                if not replace or not any(replace in t for t in inner):
+                    if files:
+                        self.simple(inner + files, cwd, None, depth + 1)
+                    return True
+                at = inner.index(replace)
+                if files:
+                    self.simple(inner[:at] + files + [t for t in inner[at:] if t != replace], cwd, None, depth + 1)
+                return True
+            if len(files) > 200:
                 return False
         words = files if files is not None and len(files) <= 200 else [UNKNOWN_INPUT]
         for word in words or [UNKNOWN_INPUT]:
@@ -363,6 +376,10 @@ class ScriptReader:
         language = scripts.language_of(path, text, language)
         if language is None:
             return False
+        if self.longer_than_read(full) and (language != "node" or full in self.session_written()):
+            # Only its start is read below. A bundled JavaScript program from before the session is let be.
+            self.add_unknown(" ".join(tokens), f"{path} is longer than the {scripts.MAX_BYTES // 1024} KB Rulegate reads "
+                             "of a script; ask before running it")
         if language == "shell":
             if depth >= 5:
                 self.add_unknown(" ".join(tokens), "the scripts call each other too deeply to read")
@@ -377,6 +394,13 @@ class ScriptReader:
             self.read_code(language, text, args, tokens, path, cwd, depth, script=full)
         self.reads_named_files(tokens, cwd)
         return True
+
+    def longer_than_read(self, full: str) -> bool:
+        """True when read_text gives only the start of the file."""
+        try:
+            return full not in self.written and os.path.getsize(full) > scripts.MAX_BYTES
+        except OSError:
+            return False
 
     def read_text(self, path: str, cwd: str) -> str | None:
         """The text of a file, or None when it is missing, unreadable or not text."""

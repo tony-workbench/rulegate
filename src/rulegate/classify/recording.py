@@ -9,7 +9,7 @@ import re
 from .. import gate, queries, scripts, search
 from .actions import Action
 from .paths import SCRATCH_KINDS, WALK_LIMIT, expand, glob_files, matching, relative, scratch_path
-from .programs import ACTION_LIMIT, ASSIGNMENT, DEVICES, PROCSUB, argv_matches, git_sub, strip_wrappers
+from .programs import ACTION_LIMIT, ASSIGNMENT, DEVICES, PROCSUB, argv_matches, git_sub, has_flag, strip_wrappers
 from .rewrites import (
     DEPENDENCY_FILE, adds_dependency, awk_in_place, prints_nothing, sed_backup_suffix, sed_edit, sed_in_place,
     sed_quiet, sed_script, sed_substitute, sed_takes_out,
@@ -78,7 +78,7 @@ class ActionRecorder:
         words = tokens[1:]
         copied = archive_sources(tokens)
         if copied and not any(w in ("-m", "--move", "-sdel", "--remove-source-files") or w.startswith("--delete")
-                              for w in words):
+                              for w in words) and not (os.path.basename(tokens[0]) == "zip" and has_flag(words, "-m")):
             # An archive or copy only reads its sources (simple() read them): only where it writes is checked.
             words = [w for w in words if w not in copied[0] and w not in copied[1]]
         for word in words:

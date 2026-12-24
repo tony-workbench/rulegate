@@ -413,7 +413,8 @@ class Classifier(ShellReader, ProgramEffects, ScriptReader, DataPrograms, Comman
                           + [v[1:] for n, v in options if n in ("-g", "--glob", "--iglob") and v.startswith("!")],
                           exclude_dirs=[v for n, v in options if n == "--exclude-dir"],
                           types=[v for n, v in options if n in ("-t", "--type")],
-                          pattern=pattern, ignore_case=any(n in ("-i", "-y", "--ignore-case") for n in names),
+                          pattern=pattern, ignore_case=any(n in ("-i", "-y", "--ignore-case") for n in names)
+                          or rg and any(n in ("-S", "--smart-case") for n in names),
                           regex=rg, fixed=any(n in ("-F", "--fixed-strings") for n in names) or program == "fgrep",
                           invert=any(n in ("-v", "--invert-match") for n in names), listing=listing)
         return True
@@ -423,7 +424,15 @@ class Classifier(ShellReader, ProgramEffects, ScriptReader, DataPrograms, Comman
         listed = self.git(folder, "ls-files", "-z", "--others", "--ignored", "--exclude-standard", "--directory")
         if not listed:
             return set()
-        return {os.path.normpath(os.path.join(folder, p)) for p in listed.split("\0") if p}
+        found = [p for p in listed.split("\0") if p]
+        # git gives a folder whose every file is ignored (config/ with only config/.env.prod) as the folder, though the
+        # folder itself is not ignored: a glob that names the file (-g '.env*') then reaches it.
+        folders = [p for p in found if p.endswith("/")]
+        ignored = self.git(folder, "-c", "core.quotePath=false", "check-ignore", "--", *folders) if folders else None
+        if ignored is not None:  # False when it names none of them
+            itself = set((ignored or "").splitlines())
+            found = [p for p in found if not p.endswith("/") or p in itself]
+        return {os.path.normpath(os.path.join(folder, p)) for p in found}
 
     def matches_no_line(self, pattern: str, file: str, ignore_case: bool, regex: bool, fixed: bool) -> bool:
         """True when the pattern surely matches no line of the file: plain text not in it, or (for a
@@ -431,7 +440,7 @@ class Classifier(ShellReader, ProgramEffects, ScriptReader, DataPrograms, Comman
         text = self.read_text(file, os.getcwd())
         if text is None or not pattern:
             return False
-        plain = fixed or re.fullmatch(r"[\w\s,:=/@%+-]*", pattern) is not None
+        plain = fixed or re.fullmatch(r"[\w\s,:=/@%-]*", pattern) is not None
         if plain:
             return (pattern.lower() not in text.lower()) if ignore_case else (pattern not in text)
         if not regex or "[:" in pattern or "\\p" in pattern or "\\P" in pattern:

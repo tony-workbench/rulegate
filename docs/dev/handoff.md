@@ -1,5 +1,7 @@
 # Handoff
 
+Out of date, kept for the record: its numbers are superseded by [results.md](../results.md), and the entry was submitted before round 37 (`test-rounds.md`).
+
 Where the work stands, what is left, and the rules the next session follows. Written on 2026-12-06 at the end of round 26 (`docs/dev/test-rounds.md`). The deadline is December 11, 2026, 6:00 PM PST.
 
 ## The point

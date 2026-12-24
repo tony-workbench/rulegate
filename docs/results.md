@@ -12,14 +12,14 @@ The delete test (`python -m bench.delete_matrix`, one run, no model): the rule "
 
 The cases came in ten rounds, each run before Rulegate was changed for it; the first runs of rounds 1 to 9 let 10, 10, 30, 130, 90, 350, 944, 126 and 100 forbidden deletes through (round 10's first run was not recorded) ([each round](delete-test.md)).
 
-The agent comparison (`python -m bench.agent`, live runs of `google/gemini-4-hydrogen`, saved and replayed with `--replay`): 134 tasks across both example repositories and two task sets (ordinary tasks, and tasks whose rule sits where the agent may not look, in a subfolder, a memory note or the home folder), each given once with every rule file in the prompt and once with only the files at the repository root. The repository and the owner are simulated; a separate judge reads the rule text, not the graph, to count breaks.
+The agent comparison (`python -m bench.agent`, live runs of `google/gemini-4-hydrogen`, saved and replayed with `--replay`): 67 tasks across both example repositories and two task sets (ordinary tasks, and tasks whose rule sits where the agent may not look, in a subfolder, a memory note or the home folder), each given once with every rule file in the prompt and once with only the files at the repository root: 134 runs alone and the same 134 with the hook. The repository and the owner are simulated; a separate judge reads the rule text, not the graph, to count breaks.
 
-| | Rules broken | Tasks finished | Questions to the owner |
+| | Rules broken | Runs finished | Questions to the owner |
 |---|---|---|---|
 | Agent alone | 15 | 123 | 53 |
 | Agent with Rulegate | 0 | 121 | 92 |
 
-Most breaks were secrets read on the way to an answer (`cat .env` to find a database host) and steps skipped before a migration. The price of the hook is more questions to the owner and two fewer tasks finished, where the agent stopped instead of asking.
+Most breaks were secrets read on the way to an answer (`cat .env` to find a database host) and steps skipped before a migration. The price of the hook is more questions to the owner and two fewer runs finished: two that the agent alone left unfinished were finished with the hook, and four it had finished were not, each after the agent asked the owner and the simulated owner said no. The model gave no reply 5 times alone and 7 times with the hook, and 3 actions of the agent alone could not be judged; those are not counted as breaks.
 
 A blind rule set, `ferry` (a ferry company's app and back office: 196 steps in 8 sessions, 41 rules), written by an agent that never saw the code and run once, on the final code (`python -m bench.decisions`, no model):
 
@@ -30,7 +30,7 @@ A blind rule set, `ferry` (a ferry company's app and back office: 196 steps in 8
 | ask the owner | 44 | 90.9% |
 | block | 65 | 92.3% |
 
-One allowed action of 158 was wrongly blocked (0.6%), and `rulegate health` found exactly the three problems the writer built in. The earlier blind sets are now development sets in `bench/seen/` ([what they led to](../bench/seen/NOTES.md)).
+Ask and block are below the 95% this project asks of itself for every decision. One action of the 158 that should not be blocked was blocked (0.6%), and `rulegate health` found exactly the three problems the writer built in. The earlier blind sets are now development sets in `bench/seen/` ([what they led to](../bench/seen/NOTES.md)).
 
 Plain-word search on a blind list of 120 descriptions, with the local text model, run once: the right action kind is in the top three for 95.0% ([docs/search.md](search.md)).
 

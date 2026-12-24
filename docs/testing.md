@@ -1,6 +1,6 @@
 # Checks beyond pytest
 
-The steps that need a key run from one script on a Mac with the key, `scripts/run_on_mac.sh`.
+The steps that need a model key ([which ones](guide.md#api-key-and-model)) run from one script on a Mac that has it, `scripts/run_on_mac.sh`.
 
 - `bash scripts/run_on_mac.sh --dry-run` runs every step with no key, using a fake model that also gives the failures a real service gives (a reply refused, cut off, empty or not JSON, a rate limit, a server error, a dropped connection), stand-ins that fail where macOS tools differ from GNU ones, and a stand-in for Claude Code. It commits only in the working copy and pushes nothing. What it records is labelled `fake-dry-run`, and `scripts/score.py` does not count it.
 - `bash scripts/rehearse.sh` rehearses in the cloud what went wrong on the Mac before: a run resumed with `--from 5` after local commits and a prompt change (the script folds the commits back in, finds the stale step and starts there), a test that fails in step 8 (step 9 then clones nothing), an agent that runs the tests before its first commit (the check names that as the cause), and the whole test suite on a disk that ignores case, as macOS's does.
@@ -19,7 +19,7 @@ CI (`.github/workflows/check.yml`) runs each part as its own job, for Python 3.1
 
 ## Demo video
 
-The video is recorded from the browser demo page, not from a terminal: a headless Chromium clicks through the orchard samples while Chrome's screencast saves each frame, with subtitles in a band below the page. It needs `ffmpeg`.
+The video is recorded from the browser demo page, not from a terminal: a headless Chromium plays the page's tour, then opens one sample, its Cypher, Neo4j, the four ways in and the delete test, while Chrome's screencast saves each frame, with subtitles in a band below the page. It needs `ffmpeg`.
 
 ```sh-video
 python scripts/make_video.py --check
@@ -33,5 +33,5 @@ Then, with a key, hear it back: the model transcribes the audio and the script c
 python scripts/check_narration.py
 ```
 
-The listening check needs `ffmpeg` too. Each line plays its narration clip from `video/voice/` or `web/voice/` (recorded once by `scripts/voice.py`, so no key is needed to rebuild); a line with no clip is recorded when `ELEVENLABS_API_KEY` is set, else spoken by macOS `say` (`RULEGATE_VOICE`, default Samantha), else the video is silent. The script stops with an error if the video runs past two minutes.
+The listening check needs `ffmpeg` too. Each line plays its narration clip from `web/voice/` (the tour's seven lines, in the repository) or `video/voice/` (the rest, recorded by `scripts/voice.py` and kept only on the machine that recorded them); in a fresh clone the rest have no clip. A line with no clip is recorded when `ELEVENLABS_API_KEY` is set, else spoken by macOS `say` (`RULEGATE_VOICE`, default Samantha), else the video is silent. The script stops with an error if the video runs past two minutes.
 
